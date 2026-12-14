@@ -18,3 +18,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-15: SETUP GUIDE trial section now lists exactly which Project and chats to create on the one-account trial (Strategist project + chats, Studio session, Builder session). Asked by Kurt.
 - 2026-12-15: Coach Vee Content moved to Kurt's personal 5 TB Drive (S:\GDrive_Cache2027\My Drive\EDITOR   Coach Vee Content), with folders, end cards and READ ME FIRST. Old copy in the connector account retired. Asked by Kurt.
 - 2026-12-15: Drive folder renamed to "EDITOR | Coach Vee Content" (on the PC: S:\GDrive_Cache2027\My Drive\EDITOR   Coach Vee Content, the | becomes a space). Asked by Kurt.
+- 2026-12-15: Added knowledge/niche-research.md (Coach Vee vs Emily Lyons and Jillian Turecki reel metrics, Brody's method). Music folder added in 4 BRAND KIT/Music; final reels max 59 s (Kurt). 7 inspo reels in 5 INSPO REELS. Node.js updated to 26 for HyperFrames. Asked by Kurt.
