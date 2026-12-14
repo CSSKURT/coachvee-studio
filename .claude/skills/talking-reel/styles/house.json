@@ -35,19 +35,24 @@
     "max_chars": 26,
     "shadow": 3,
     "outline": 0,
-    "shadow_blur": 8
+    "shadow_blur": 14,
+    "shadow_alpha": "A8",
+    "shadow_offset": [
+      0,
+      3
+    ]
   },
   "_caption": "Kurt's caption look (his steak / high-value / changing-people's-lives edits): short phrases on one line, white Montserrat Bold, key words (marked *like this*) in a bigger red heavy italic Didone (Playfair at 800 weight). Soft blurred shadow, no outline. English: if a cut has 'en', the captions show that translation instead of the spoken words.",
   "title": {
     "font": "Bodoni Moda Black Display",
-    "size": 190,
+    "size": 176,
     "bold": false,
-    "squeeze": 56,
+    "squeeze": 64,
     "spacing": -1,
     "color": "#EFE2CC",
     "line_gap": 0.7,
     "line2_font": "Pinyon Script",
-    "line2_size": 150,
+    "line2_size": 200,
     "line2_color": "#F6EEE2",
     "line2_overlap": 0.52,
     "y": 150,
@@ -76,5 +81,8 @@
   },
   "_client_voice": "Cuts marked speaker=client get this disguise. 1.07 with formants kept = still a woman, just not her voice (Kurt picked voice-2, Dec 15). Never go below 0.93: it starts to sound male.",
   "loudness": -14,
-  "endcard_fade": 0.4
+  "endcard_fade": 0.4,
+  "heart_speed": 0.75,
+  "heart_cover_after": 0.3,
+  "_hearts": "End card = the offer's green-screen heart transition, keyed over the end of the reel. Hearts run at heart_speed (0.75 = 25% faster). They fully cover heart_cover_after seconds after her last word, and the last caption stays on until then, so her last line is never cut off."
 }

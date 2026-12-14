@@ -79,3 +79,6 @@ After changing a style or this skill: add a CHANGELOG line, make a save point, a
 - **Caption look (Kurt's edits):** white Montserrat Bold phrases, key words in a bigger red heavy italic serif (Playfair at 800), soft blurred shadow.
 - **Title fonts:** Bodoni Moda Black at a sturdier optical size (`BodoniModa-BlackDisplay.ttf`), squeezed to 56%, auto-sized so the widest line fills 84% of the width; script line Pinyon, slightly see-through, auto-sized to 80%.
 - **Outro music:** the reel's music carries on under the end card at `outro_volume` (default 0.5); the card's own music is not used when there is a music bed.
+- **Outro = heart transition (Kurt, Dec 15):** offers with a green-screen version (`transition` in offers.json, from EDITOR | SEM assets) get the hearts keyed over the end of the reel, 25% faster (`heart_speed`), fully covering 0.3 s after her last word (`heart_cover_after`). Her last caption stays up until then and her last frame holds under the hearts, so no line is cut off.
+- **English captions show whole sentences** (one or two lines), not word by word. A long sentence splits at a comma, never leaving a 1–2 word scrap. Captions never overlap.
+- **Title size:** the style `size` (176) is the maximum; long titles shrink to fit 84% of the width (Kurt picked the "HIGH STANDARDS / DON'T SCARE HIM OFF" look).

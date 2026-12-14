@@ -47,6 +47,10 @@ ENDCARD = os.path.join(OFF["brand_kit"], OFF["offers"][offer]["endcard"])
 if not os.path.exists(ENDCARD):
     sys.exit(f"STOP: no end card for '{offer}'. Put it at {ENDCARD} (from Drive: 4 BRAND KIT/End cards). Never swap in another offer's card.")
 
+GS = OFF["offers"][offer].get("transition"); GS = os.path.join(OFF["brand_kit"], GS) if GS else None
+if GS and not os.path.exists(GS): GS = None
+COVER = OFF["offers"][offer].get("cover_at", 1.43); GKEY = OFF.get("greenscreen_key", "0x00B040")
+
 SRC = R["source"]; SW, SH, SDUR = probe(SRC)
 
 # ---------- face position (for punch-ins) ----------
@@ -122,6 +126,31 @@ def chunks(tt, cap):
     if cur: out.append(cur)
     return out
 
+def sentence_chunks(tt, max_chars=44):
+    """English captions: whole sentences, shown at once. A long sentence splits at a comma, else in the middle."""
+    sents, cur = [], []
+    for tok in tt:
+        cur.append(tok)
+        if re.search(r"[.?!][\"']?$", tok[0]): sents.append(cur); cur = []
+    if cur: sents.append(cur)
+    out = []
+    def split(g):
+        if len(" ".join(x[0] for x in g)) <= max_chars or len(g) < 4: out.append(g); return
+        cuts = [i + 1 for i, x in enumerate(g[:-1]) if x[0].endswith(",") and 3 <= i + 1 <= len(g) - 3]   # never leave a 1-2 word scrap
+        mid = len(g) // 2; i = min(cuts, key=lambda c: abs(c - mid)) if cuts else mid
+        split(g[:i]); split(g[i:])
+    for g in sents: split(g)
+    return out
+
+def two_lines(words, limit=24):
+    """Break a caption into 2 balanced lines when it is too long for one."""
+    if len(" ".join(w for w, _ in words)) <= limit or len(words) < 3: return None
+    best, at = 1e9, 1
+    for i in range(1, len(words)):
+        d = abs(len(" ".join(w for w, _ in words[:i])) - len(" ".join(w for w, _ in words[i:])))
+        if d < best: best, at = d, i
+    return at
+
 def ass_header(st):
     W, H = st["size"]; c = st["caption"]; t = st["title"]
     return f"""[Script Info]
@@ -143,23 +172,31 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def ts(x):
     x = max(0, x); return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
 
-def build_ass(st, ver, timeline, total, part="all"):
+def build_ass(st, ver, timeline, total, part="all", hold_last=0.0):
     W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
     key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
            f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
     keysh = f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}\\fs{c['key_size']}}}"
-    sb = c.get("shadow_blur", 0)
-    for (cut, o0, s0) in (timeline if part != "title" else []):
-        tt = timed_en(cut, s0) if cut.get("en") else timed_tokens(cut, s0)
-        ch = chunks(tt, c)
+    sb = c.get("shadow_blur", 0); sa = c.get("shadow_alpha", "A0"); ox, oy = c.get("shadow_offset", [0, 3])
+    shstyle = f"\\shad0\\bord0\\c&H000000&\\1a&H{sa}&\\blur{sb}"
+    tl = timeline if part != "title" else []
+    for ci, (cut, o0, s0) in enumerate(tl):
+        en = bool(cut.get("en"))
+        tt = timed_en(cut, s0) if en else timed_tokens(cut, s0)
+        ch = sentence_chunks(tt) if en else chunks(tt, c)
         for i, grp in enumerate(ch):
             a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
-            a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + 0.25)
-            txt = " ".join((key + w + "{\\r}") if k else w for (w, k, _, _) in grp)
-            if sb:   # soft shadow = a blurred dark copy underneath, so the letters stay sharp
-                sh = " ".join((keysh + w + "{\\r}") if k else w for (w, k, _, _) in grp)
-                ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2+2},{c['y']+4})\\shad0\\c&H000000&\\1a&H60&\\blur{sb}}}{sh}")
-                txt = "{\\shad0}" + txt
+            a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + (0.8 if en else 0.25))
+            if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
+            if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
+            words = [(w, k) for (w, k, _, _) in grp]; br = two_lines(words) if en else None
+            def line(kpre, kpost):
+                return " ".join(("\\N" if (br and j == br) else "") + ((kpre + w + kpost) if k else w) for j, (w, k) in enumerate(words)).replace(" \\N", "\\N")
+            txt = line(key, "{\\r}")
+            if sb:   # soft shadow = a blurred dark copy underneath (every reset re-applies the shadow look, or words turn into white ghosts)
+                sh = line(keysh, "{\\r" + shstyle + "}")
+                ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2+ox},{c['y']+oy}){shstyle}}}{sh}")
+                txt = "{\\shad0}" + txt.replace("{\\r}", "{\\r\\shad0}")
             ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2},{c['y']})}}{txt}")
     ti = ver.get("title")
     if ti and ti.get("line1") and part != "captions":
@@ -285,14 +322,18 @@ def render(vk, ver):
          "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_s16le", base.replace(".mp4", ".mov")])
     base = base.replace(".mp4", ".mov")
     talk = o
-    _, _, ecd = probe(ENDCARD)
-    if talk + ecd - st["endcard_fade"] > MAX_LEN + 0.05:
-        sys.exit(f"STOP: {name} would be {talk + ecd - st['endcard_fade']:.1f} s; the limit is {MAX_LEN:.0f} s with the end card. Cut {talk + ecd - st['endcard_fade'] - MAX_LEN:.1f} s of talk.")
+    if GS:   # hearts transition: keyed over the reel; fully covers heart_cover_after s after her last word
+        hs = st.get("heart_speed", 0.75); tail = st.get("heart_cover_after", 0.3)
+        _, _, gd = probe(GS); cov = COVER * hs; T0 = talk + tail - cov; total = T0 + cov + (gd - COVER)
+    else:
+        _, _, ecd = probe(ENDCARD); tail = 0.0; T0 = talk - st["endcard_fade"]; total = talk + ecd - st["endcard_fade"]
+    if total > MAX_LEN + 0.05:
+        sys.exit(f"STOP: {name} would be {total:.1f} s; the limit is {MAX_LEN:.0f} s with the end card. Cut {total - MAX_LEN:.1f} s of talk.")
     if st["retouch"]["on"] and not a.no_retouch:
         rt = os.path.join(TMP, f"{vk}_retouch.mov"); nf, hits = retouch(base, rt, st)
         print(f"  retouch: face found in {hits}/{nf} frames"); base = rt
     behind = bool(st["title"].get("behind_head")) and bool((ver.get("title") or {}).get("line1"))
-    assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions" if behind else "all"))
+    assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions" if behind else "all", hold_last=tail))
     if behind:
         tassf = os.path.join(TMP, f"{vk}_title.ass"); open(tassf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "title"))
         tlife = (ver.get("title") or {}).get("hold", st["title"]["hold"]) + 0.2
@@ -304,7 +345,6 @@ def render(vk, ver):
     fd = st["endcard_fade"]; mix = os.path.join(TMP, f"{vk}_mix.wav")
     if mfile:   # music bed under the talk, ducked under her voice, then carried on (louder) under the end card instead of the card's own music
         mv = mus.get("volume", 0.22); ov = mus.get("outro_volume", 0.5); ms = mus.get("start", 0)
-        total = talk + ecd - fd; T0 = talk - fd
         agraph = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur=" + f"{total:.3f}" + ",asplit[x0][sc];"
                   f"[1:a]atrim=start={ms}:duration={total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
                   f"volume='if(lt(t,{T0:.3f}),{mv},{mv}+({ov}-{mv})*min(1,(t-{T0:.3f})/1.0))':eval=frame,"
@@ -313,6 +353,8 @@ def render(vk, ver):
                   "[x0][md]amix=inputs=2:normalize=0:duration=first[m]")
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", mfile, "-filter_complex", agraph, "-map", "[m]", mix])
         print(f"  music: {os.path.basename(mfile)} from {ms}s at {mv}, outro at {ov} (end card's own music replaced)")
+    elif GS:   # no music: talk, then silence under the card (the green-screen files have no sound)
+        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-af", f"aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur={total:.3f}", mix])
     else:
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-filter_complex",
              "[0:a]aformat=sample_rates=48000:channel_layouts=stereo[x];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
@@ -330,10 +372,18 @@ def render(vk, ver):
                  f"[tl][ps]overlay=eof_action=pass:format=auto,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];")
     else:
         front = f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];"
-    vgraph = (front +
+    if GS:   # her last frame holds under the hearts; hearts sped up, keyed, then the card plays out
+        vgraph = (front +
+                  f"[t]tpad=stop_mode=clone:stop_duration={total - talk + 0.1:.3f}[tp];"
+                  f"[1:v]scale={W}:{H},fps={fps},setsar=1,format=yuv420p,split[g1][g2];"
+                  f"[g1]trim=end={COVER:.3f},setpts=(PTS-STARTPTS)*{hs}[gw];[g2]trim=start={COVER:.3f},setpts=PTS-STARTPTS[gr];"
+                  f"[gw][gr]concat=n=2:v=1:a=0,fps={fps},chromakey={GKEY}:0.14:0.04,format=gbrap,despill=type=green:mix=0.5,format=yuva420p,setpts=PTS+{T0:.3f}/TB[gk];"
+                  f"[tp][gk]overlay=eof_action=pass:format=auto,trim=end={total:.3f},format=yuv420p[v];[2:a]{ln},aresample=48000,atrim=end={total:.3f}[a]")
+    else:
+        vgraph = (front +
               f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"
               f"[t][c]xfade=transition=fade:duration={fd}:offset={talk - fd:.3f}[v];[2:a]{ln},aresample=48000[a]")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + ["-filter_complex", vgraph,
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + ["-filter_complex", vgraph,
          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
     # contact sheet for QC
