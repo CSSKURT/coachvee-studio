@@ -43,3 +43,14 @@ Use the youtube-to-shorts engine (`bash /s/yt-shorts/yts.sh ...`, see its SKILL.
 ## Your reply to the Producer (short)
 `READY <Job ID> round <n>: A = <hook, length>, B = <hook, length>. Offer: <offer>. Privacy cuts: <list or none>. Unsure: <anything or none>.`
 Or `STOP <Job ID>: <why>` (missing clip, missing end card, offer unclear, not enough usable lines).
+
+## English subtitles (Kurt, Dec 15): every cut gets "en"
+Captions show English. For every cut, add `"en"` next to `"text"`:
+- `text` stays the exact spoken words (Tagalog/Taglish) from words.json. It is used for timing and for the QC check.
+- `en` is a faithful, natural English translation of that cut: the same meaning and tone, how a Filipina would say it in English. No added ideas, no softening, no guessing.
+- Keep it short enough to read: about the same number of words as the original or fewer. Mark the 1–2 key words with `*stars*` (shown in the red italic serif).
+- If a word in the audio is unclear (Whisper doubt, mumbling), listen again with `words.py` on that stretch. If it is still unclear, choose a cut without it. Never translate a word you are not sure of; list any doubt in story-notes.md under "Translation doubts".
+- Already-English cuts: `en` = the cleaned English text.
+
+## Music (Kurt, Dec 15)
+Every version gets `"music": {"file": "<part of the name>", "start": <s>, "volume": 0.22, "outro_volume": 0.5}` from Drive `4 BRAND KIT/Music`. A and B use different tracks or different parts of a track. The same music continues under the end card, louder (the card's own music is replaced). Keep each version at 59 s or less including the end card.

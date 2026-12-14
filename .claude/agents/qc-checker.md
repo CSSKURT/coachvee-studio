@@ -29,3 +29,7 @@ Write `qc-v<round>.md` in the job folder: one section per version with PASS/FAIL
 
 ## Reply to the Producer (short)
 `QC <Job ID> v<round>: A PASS (49.0 s, -13.8 LUFS) · B FAIL: <check> - <what exactly, and who should fix it: story-editor or finisher>.`
+
+## English subtitles check (Kurt, Dec 15)
+For every cut with `en`: read `text` (and the Whisper words for that time) and check the English says the same thing. FAIL if a meaning is wrong, missing or added; WARN if the wording is stiff or too long to read in the time on screen (more than about 3 words per second). Name the cut and give the corrected line. Fixes go to the story-editor.
+Also check the music: present under the talk, quieter than her voice, continuing under the end card a bit louder, no second track starting at the end card.

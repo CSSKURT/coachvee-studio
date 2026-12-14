@@ -6,6 +6,7 @@ Look comes from the talking-reel house style (styles/house.json "title"), so the
 Audio is copied untouched. Works on any size; output keeps the input size.
 """
 import argparse, json, os, subprocess, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "talking-reel")); from titlefit import fit_size
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.environ.get("YTS_ENGINE", "S:/yt-shorts")
 FONTS = os.path.join(ENGINE, "cache", "fonts"); MP = os.path.join(ENGINE, "cache", "mediapipe")
@@ -39,7 +40,11 @@ work = os.path.splitext(out)[0] + "_work"; os.makedirs(work, exist_ok=True)
 # ---- the title as subtitles (same maths as make_reel.py) ----
 t0 = a.start; t1 = a.start + T["hold"]; fi = int(T["fade"] * 1000); fo = int(T["fade_out"] * 1000)
 sz, s2 = int(T["size"] * k), int(T["line2_size"] * k); y = int(T["y"] * k); r = int(T["rise"] * k)
-gap = int(sz * T["line_gap"]); blur = f"\\blur{T['halo_blur'] * k:.0f}"
+blur = f"\\blur{T['halo_blur'] * k:.0f}"
+lines = [x.strip().upper() for x in a.line1.replace("\\n", "\n").split("\n") if x.strip()]
+if T.get("font_file"): sz = fit_size(lines, os.path.join(FONTS, T["font_file"]), sz, T["squeeze"], W, T.get("fit_share", 0.84))
+if T.get("line2_file") and a.line2: s2 = fit_size([a.line2], os.path.join(FONTS, T["line2_file"]), s2, 100, W, T.get("line2_fit_share", 0.8))
+gap = int(sz * T["line_gap"])
 ass = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {W}
@@ -55,13 +60,12 @@ Style: Script,{T['line2_font']},{s2},{col(T['line2_color'])},&H000000FF,{col('#0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
-lines = [x.strip().upper() for x in a.line1.replace("\\n", "\n").split("\n") if x.strip()]
 for j, ln in enumerate(lines):
     yj = y + j * gap
     ass += f"Dialogue: 2,{ts(t0)},{ts(t1)},Title,,0,0,0,,{{\\move({W//2},{yj+r},{W//2},{yj},0,{fi})\\fad({fi},{fo}){blur}}}{ln}\n"
 if a.line2:
     y2 = y + len(lines) * gap - int(s2 * T["line2_overlap"])
-    ass += f"Dialogue: 3,{ts(t0+0.15)},{ts(t1)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}}}{a.line2}\n"
+    ass += f"Dialogue: 3,{ts(t0+0.15)},{ts(t1)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}\\1a&H{T.get('line2_alpha', 0):02X}&}}{a.line2}\n"
 assf = os.path.join(work, "title.ass"); open(assf, "w", encoding="utf8").write(ass)
 
 # ---- person matte for the title's life only ----

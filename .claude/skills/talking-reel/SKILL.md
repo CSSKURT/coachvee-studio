@@ -75,3 +75,7 @@ After changing a style or this skill: add a CHANGELOG line, make a save point, a
 - **Length cap:** the script stops if a version would be over 59 s with the end card (Kurt's rule).
 - **Client voice:** pitch 1.07 with formants kept (Kurt picked "voice-2"). Never go below 0.93.
 - **A and B must tell the story differently** (order, hook, music, pacing), not just change fonts.
+- **English subtitles:** each cut can carry `"en"`; captions then show the English, spread over the time she speaks. The story editor writes it; QC checks it against the spoken words.
+- **Caption look (Kurt's edits):** white Montserrat Bold phrases, key words in a bigger red heavy italic serif (Playfair at 800), soft blurred shadow.
+- **Title fonts:** Bodoni Moda Black at a sturdier optical size (`BodoniModa-BlackDisplay.ttf`), squeezed to 56%, auto-sized so the widest line fills 84% of the width; script line Pinyon, slightly see-through, auto-sized to 80%.
+- **Outro music:** the reel's music carries on under the end card at `outro_volume` (default 0.5); the card's own music is not used when there is a music bed.

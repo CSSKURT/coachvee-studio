@@ -7,6 +7,7 @@ Writes "<job> v<round><version>.mp4" + a contact sheet into the recipe's out_dir
 Word timings come from words.py (run that first; recipe "words").
 """
 import argparse, copy, difflib, json, os, re, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from titlefit import fit_size
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.environ.get("YTS_ENGINE", "S:/yt-shorts")
 FONTS = os.environ.get("YTS_FONTS", os.path.join(ENGINE, "cache", "fonts"))
@@ -102,6 +103,15 @@ def timed_tokens(c, s0):
         k = i - (prv if prv is not None else -1); T[i] = (t0 + (t1 - t0) * (k - 1) / n, t0 + (t1 - t0) * k / n)
     return [(t[0], t[1], T[i][0], T[i][1]) for i, t in enumerate(toks)]
 
+def timed_en(cut, s0):
+    """English translation shown over the cut's speech: words share the time by their length."""
+    ws = cut_words(cut)
+    a0 = (ws[0][1] if ws else cut["_s"]); a1 = (ws[-1][2] if ws else cut["_e"])
+    toks = tokens(cut["en"]); L = sum(len(t[0]) + 1 for t in toks) or 1; out = []; acc = 0
+    for w, k in toks:
+        t0 = a0 + (a1 - a0) * acc / L; acc += len(w) + 1; out.append((w, k, t0, a0 + (a1 - a0) * acc / L))
+    return out
+
 def chunks(tt, cap):
     out, cur = [], []
     for tok in tt:
@@ -137,25 +147,35 @@ def build_ass(st, ver, timeline, total, part="all"):
     W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
     key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
            f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
+    keysh = f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}\\fs{c['key_size']}}}"
+    sb = c.get("shadow_blur", 0)
     for (cut, o0, s0) in (timeline if part != "title" else []):
-        tt = timed_tokens(cut, s0)
+        tt = timed_en(cut, s0) if cut.get("en") else timed_tokens(cut, s0)
         ch = chunks(tt, c)
         for i, grp in enumerate(ch):
             a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
             a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + 0.25)
             txt = " ".join((key + w + "{\\r}") if k else w for (w, k, _, _) in grp)
+            if sb:   # soft shadow = a blurred dark copy underneath, so the letters stay sharp
+                sh = " ".join((keysh + w + "{\\r}") if k else w for (w, k, _, _) in grp)
+                ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2+2},{c['y']+4})\\shad0\\c&H000000&\\1a&H60&\\blur{sb}}}{sh}")
+                txt = "{\\shad0}" + txt
             ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2},{c['y']})}}{txt}")
     ti = ver.get("title")
     if ti and ti.get("line1") and part != "captions":
         hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)
         y = t["y"]; r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
         lines = [x.strip().upper() for x in ti["line1"].split("\n") if x.strip()]
+        fs1 = fit_size(lines, os.path.join(FONTS, t.get("font_file", "")), t["size"], t["squeeze"], W, t.get("fit_share", 0.84), t["spacing"]) if t.get("font_file") else t["size"]
+        gap = int(fs1 * t["line_gap"])
         for j, ln in enumerate(lines):   # one event per line = tight, even stacking
             yj = y + j * gap
-            ev.append(f"Dialogue: 2,{ts(0)},{ts(hold)},Title,,0,0,0,,{{\\move({W//2},{yj+r},{W//2},{yj},0,{fi})\\fad({fi},{fo}){blur}}}{ln}")
+            ev.append(f"Dialogue: 2,{ts(0)},{ts(hold)},Title,,0,0,0,,{{\\move({W//2},{yj+r},{W//2},{yj},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs1}}}{ln}")
         if ti.get("line2"):
-            y2 = y + len(lines) * gap - int(t["line2_size"] * t["line2_overlap"])
-            ev.append(f"Dialogue: 3,{ts(0.15)},{ts(hold)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}}}{ti['line2']}")
+            fs2 = fit_size([ti["line2"]], os.path.join(FONTS, t.get("line2_file", "")), t["line2_size"], 100, W, t.get("line2_fit_share", 0.8)) if t.get("line2_file") else t["line2_size"]
+            y2 = y + len(lines) * gap - int(fs2 * t["line2_overlap"])
+            al = f"\\1a&H{t.get('line2_alpha', 0):02X}&"
+            ev.append(f"Dialogue: 3,{ts(0.15)},{ts(hold)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs2}{al}}}{ti['line2']}")
     return ass_header(st) + "\n".join(ev) + "\n"
 
 # ---------- under-eye retouch (MediaPipe face landmarks) ----------
@@ -282,15 +302,17 @@ def render(vk, ver):
     mfile = music_file(mus.get("file"))
     # audio: talk + end card, cross-faded, then 2-pass loudness to the style target
     fd = st["endcard_fade"]; mix = os.path.join(TMP, f"{vk}_mix.wav")
-    if mfile:   # music bed under the talk: ducked under her voice, fades out into the end card
-        mv = mus.get("volume", 0.22); ms = mus.get("start", 0)
-        agraph = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit[x0][sc];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
-                  f"[2:a]atrim=start={ms}:duration={talk:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
-                  f"volume={mv},afade=t=in:d=0.5,afade=t=out:st={max(0, talk - 1.2):.3f}:d=1.2[mu];"
+    if mfile:   # music bed under the talk, ducked under her voice, then carried on (louder) under the end card instead of the card's own music
+        mv = mus.get("volume", 0.22); ov = mus.get("outro_volume", 0.5); ms = mus.get("start", 0)
+        total = talk + ecd - fd; T0 = talk - fd
+        agraph = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur=" + f"{total:.3f}" + ",asplit[x0][sc];"
+                  f"[1:a]atrim=start={ms}:duration={total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
+                  f"volume='if(lt(t,{T0:.3f}),{mv},{mv}+({ov}-{mv})*min(1,(t-{T0:.3f})/1.0))':eval=frame,"
+                  f"afade=t=in:d=0.5,afade=t=out:st={max(0, total - 1.5):.3f}:d=1.5[mu];"
                   "[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=350[md];"
-                  f"[x0][md]amix=inputs=2:normalize=0:duration=first[x];[x][y]acrossfade=d={fd}[m]")
-        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-i", mfile, "-filter_complex", agraph, "-map", "[m]", mix])
-        print(f"  music: {os.path.basename(mfile)} from {ms}s at {mv}")
+                  "[x0][md]amix=inputs=2:normalize=0:duration=first[m]")
+        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", mfile, "-filter_complex", agraph, "-map", "[m]", mix])
+        print(f"  music: {os.path.basename(mfile)} from {ms}s at {mv}, outro at {ov} (end card's own music replaced)")
     else:
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-filter_complex",
              "[0:a]aformat=sample_rates=48000:channel_layouts=stereo[x];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
