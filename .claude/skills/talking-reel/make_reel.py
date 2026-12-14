@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.environ.get("YTS_ENGINE", "S:/yt-shorts")
 FONTS = os.environ.get("YTS_FONTS", os.path.join(ENGINE, "cache", "fonts"))
 MP = os.path.join(ENGINE, "cache", "mediapipe")
+MUSIC = os.environ.get("YTS_MUSIC", "S:/GDrive_Cache2027/My Drive/EDITOR   Coach Vee Content/4 BRAND KIT/Music")
+MAX_LEN = 59.0   # Kurt's rule (Dec 15): finished reels are 59 s or less, end card included
 
 ap = argparse.ArgumentParser()
 ap.add_argument("recipe"); ap.add_argument("--only"); ap.add_argument("--no-retouch", action="store_true")
@@ -131,11 +133,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def ts(x):
     x = max(0, x); return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
 
-def build_ass(st, ver, timeline, total):
+def build_ass(st, ver, timeline, total, part="all"):
     W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
     key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
            f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
-    for (cut, o0, s0) in timeline:
+    for (cut, o0, s0) in (timeline if part != "title" else []):
         tt = timed_tokens(cut, s0)
         ch = chunks(tt, c)
         for i, grp in enumerate(ch):
@@ -144,7 +146,7 @@ def build_ass(st, ver, timeline, total):
             txt = " ".join((key + w + "{\\r}") if k else w for (w, k, _, _) in grp)
             ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2},{c['y']})}}{txt}")
     ti = ver.get("title")
-    if ti and ti.get("line1"):
+    if ti and ti.get("line1") and part != "captions":
         hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)
         y = t["y"]; r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
         lines = [x.strip().upper() for x in ti["line1"].split("\n") if x.strip()]
@@ -196,6 +198,44 @@ def retouch(src, dst, st):
     enc.stdin.close(); enc.wait(); cap.release()
     return i, hits
 
+# ---------- person matte (title behind her head) ----------
+def person_matte(src, dst, secs, st):
+    """Grey video, white = Coach Vee (hair, face, body, clothes). Only the first `secs` seconds (the title's life)."""
+    import cv2, numpy as np, mediapipe as mp
+    from mediapipe.tasks.python import vision, BaseOptions
+    seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
+        base_options=BaseOptions(model_asset_path=os.path.join(MP, "selfie_multiclass_256x256.tflite")),
+        running_mode=vision.RunningMode.VIDEO, output_confidence_masks=True))
+    W, H = st["size"]; fps = st["fps"]; bh = st["title"].get("behind_head", {}) or {}
+    ema = bh.get("smooth", 0.6); feather = bh.get("feather", 4); grow = bh.get("grow", 2)
+    cap = cv2.VideoCapture(src)
+    enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray",
+                            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "10", "-pix_fmt", "yuv420p", dst],
+                           stdin=subprocess.PIPE)
+    prev = None; i = 0; n = int(secs * fps) + 1
+    while i < n:
+        ok, f = cap.read()
+        if not ok: break
+        small = cv2.cvtColor(cv2.resize(f, (W // 2, H // 2)), cv2.COLOR_BGR2RGB)
+        r = seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=small), int(i * 1000 / fps))
+        m = 1.0 - r.confidence_masks[0].numpy_view()          # 1 - background = the whole person, hair included
+        m = cv2.resize(m.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+        if grow: m = cv2.dilate(m, np.ones((grow * 2 + 1, grow * 2 + 1), np.uint8))
+        m = cv2.GaussianBlur(m, (feather * 2 + 1, feather * 2 + 1), 0)
+        prev = m if prev is None else ema * prev + (1 - ema) * m
+        enc.stdin.write((np.clip((prev - 0.15) / 0.7, 0, 1) * 255).astype(np.uint8).tobytes()); i += 1
+    enc.stdin.close(); enc.wait(); cap.release()
+    return i
+
+# ---------- music bed ----------
+def music_file(name):
+    if not name: return None
+    p = name if os.path.isabs(name) else os.path.join(MUSIC, name)
+    if os.path.exists(p): return p
+    hits = [f for f in os.listdir(MUSIC) if name.lower() in f.lower()] if os.path.isdir(MUSIC) else []
+    if len(hits) == 1: return os.path.join(MUSIC, hits[0])
+    sys.exit(f"STOP: music '{name}' not found (or matches {len(hits)} files) in {MUSIC}")
+
 # ---------- render one version ----------
 def render(vk, ver):
     t0 = time.time()
@@ -214,7 +254,7 @@ def render(vk, ver):
                   f"scale={W}:{H}:flags=lanczos,setsar=1,fps={fps},{st['grade']},format=yuv420p[v{i}]")
         voice = ""
         if c.get("speaker") == "client":
-            cv = st["client_voice"]; voice = f",rubberband=pitch={cv['pitch']}:formant={cv['formant']}"
+            cv = st["client_voice"]; voice = f",rubberband=pitch={cv['pitch']}:formant={cv['formant']}" + (f",{cv['extra']}" if cv.get('extra') else '')
         af.append(f"[0:a]atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo"
                   f"{voice},afade=t=in:d=0.02,afade=t=out:st={max(0, dur-0.04):.3f}:d=0.04[a{i}]")
         timeline.append((c, o, s)); o += dur
@@ -225,25 +265,53 @@ def render(vk, ver):
          "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_s16le", base.replace(".mp4", ".mov")])
     base = base.replace(".mp4", ".mov")
     talk = o
+    _, _, ecd = probe(ENDCARD)
+    if talk + ecd - st["endcard_fade"] > MAX_LEN + 0.05:
+        sys.exit(f"STOP: {name} would be {talk + ecd - st['endcard_fade']:.1f} s; the limit is {MAX_LEN:.0f} s with the end card. Cut {talk + ecd - st['endcard_fade'] - MAX_LEN:.1f} s of talk.")
     if st["retouch"]["on"] and not a.no_retouch:
         rt = os.path.join(TMP, f"{vk}_retouch.mov"); nf, hits = retouch(base, rt, st)
         print(f"  retouch: face found in {hits}/{nf} frames"); base = rt
-    assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk))
+    behind = bool(st["title"].get("behind_head")) and bool((ver.get("title") or {}).get("line1"))
+    assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions" if behind else "all"))
+    if behind:
+        tassf = os.path.join(TMP, f"{vk}_title.ass"); open(tassf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "title"))
+        tlife = (ver.get("title") or {}).get("hold", st["title"]["hold"]) + 0.2
+        matte = os.path.join(TMP, f"{vk}_matte.mp4"); nm = person_matte(base, matte, tlife, st)
+        print(f"  title behind head: matte for {nm} frames")
+    mus = ver.get("music") or R.get("music") or {}
+    mfile = music_file(mus.get("file"))
     # audio: talk + end card, cross-faded, then 2-pass loudness to the style target
     fd = st["endcard_fade"]; mix = os.path.join(TMP, f"{vk}_mix.wav")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-filter_complex",
-         "[0:a]aformat=sample_rates=48000:channel_layouts=stereo[x];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
-         f"[x][y]acrossfade=d={fd}[m]", "-map", "[m]", mix])
+    if mfile:   # music bed under the talk: ducked under her voice, fades out into the end card
+        mv = mus.get("volume", 0.22); ms = mus.get("start", 0)
+        agraph = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit[x0][sc];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
+                  f"[2:a]atrim=start={ms}:duration={talk:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
+                  f"volume={mv},afade=t=in:d=0.5,afade=t=out:st={max(0, talk - 1.2):.3f}:d=1.2[mu];"
+                  "[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=350[md];"
+                  f"[x0][md]amix=inputs=2:normalize=0:duration=first[x];[x][y]acrossfade=d={fd}[m]")
+        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-i", mfile, "-filter_complex", agraph, "-map", "[m]", mix])
+        print(f"  music: {os.path.basename(mfile)} from {ms}s at {mv}")
+    else:
+        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-filter_complex",
+             "[0:a]aformat=sample_rates=48000:channel_layouts=stereo[x];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
+             f"[x][y]acrossfade=d={fd}[m]", "-map", "[m]", mix])
     meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", mix, "-af", f"loudnorm=I={st['loudness']}:TP=-1.5:LRA=11:print_format=json",
                            "-f", "null", "-"], capture_output=True, text=True).stderr
     m = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
     ln = (f"loudnorm=I={st['loudness']}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
           f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
     out = os.path.join(OUT, name + ".mp4")
-    vgraph = (f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];"
+    if behind:   # base -> title -> her (cut out by the matte) on top -> captions
+        front = (f"[0:v]fps={fps},settb=AVTB,format=yuv420p,split[b1][b2];"
+                 f"[b1]ass='{fpath(tassf)}':fontsdir='{fpath(FONTS)}'[tl];"
+                 f"[3:v]fps={fps},settb=AVTB,scale={W}:{H},format=gray[mt];[b2][mt]alphamerge[ps];"
+                 f"[tl][ps]overlay=eof_action=pass:format=auto,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];")
+    else:
+        front = f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];"
+    vgraph = (front +
               f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"
               f"[t][c]xfade=transition=fade:duration={fd}:offset={talk - fd:.3f}[v];[2:a]{ln},aresample=48000[a]")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-i", mix, "-filter_complex", vgraph,
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + ["-filter_complex", vgraph,
          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
     # contact sheet for QC

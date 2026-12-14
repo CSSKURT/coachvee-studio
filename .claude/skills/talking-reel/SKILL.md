@@ -68,3 +68,10 @@ Example recipe: `examples/recipe-clienttalk.json`. It's the IMG_9255 test, which
 - Finisher B styles: they come from Kurt's inspo reels.
 
 After changing a style or this skill: add a CHANGELOG line, make a save point, and tell Kurt.
+
+## Added Dec 15, 2026 (Kurt's round-1 feedback)
+- **Title behind her head** is on in the house style (see the `title-behind-head` skill for the look and the stand-alone tool).
+- **Music bed:** add `"music": {"file": "<part of the file name>", "start": <seconds into the song>, "volume": 0.22}` to a version (or the whole recipe). Files come from Drive `4 BRAND KIT/Music`. The music ducks under speech and fades out into the end card. Every version gets music unless Kurt says otherwise.
+- **Length cap:** the script stops if a version would be over 59 s with the end card (Kurt's rule).
+- **Client voice:** pitch 1.07 with formants kept (Kurt picked "voice-2"). Never go below 0.93.
+- **A and B must tell the story differently** (order, hook, music, pacing), not just change fonts.

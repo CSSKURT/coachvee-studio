@@ -22,13 +22,13 @@
   "_retouch": "Subtle under-eye smoothing that follows her face (MediaPipe). strength 0-1, lift = brightening.",
   "caption": {
     "font": "Inter",
-    "size": 60,
+    "size": 66,
     "bold": true,
     "color": "#FFFFFF",
     "key_font": "Playfair Display",
     "key_italic": true,
     "key_bold": true,
-    "key_size": 70,
+    "key_size": 80,
     "key_color": "#C81E2B",
     "y": 1190,
     "max_words": 3,
@@ -38,32 +38,37 @@
   },
   "_caption": "2-3 words at a time. Words the story editor marks with *stars* get the red italic serif.",
   "title": {
-    "font": "Bodoni Title Bold",
-    "size": 122,
+    "font": "Bodoni Moda Black Display",
+    "size": 168,
     "bold": false,
-    "squeeze": 78,
+    "squeeze": 80,
     "spacing": 0,
     "color": "#F3E9DA",
-    "line_gap": 0.84,
+    "line_gap": 0.8,
     "line2_font": "Pinyon Script",
-    "line2_size": 118,
+    "line2_size": 150,
     "line2_color": "#F3E9DA",
-    "line2_overlap": 0.38,
-    "y": 235,
+    "line2_overlap": 0.3,
+    "y": 170,
     "fade": 0.7,
     "rise": 28,
     "fade_out": 0.3,
-    "hold": 4.5,
-    "halo": 6,
-    "halo_alpha": 176,
-    "halo_blur": 10
+    "hold": 6.0,
+    "halo": 4,
+    "halo_alpha": 150,
+    "halo_blur": 12,
+    "behind_head": {
+      "smooth": 0.6,
+      "feather": 4,
+      "grow": 2
+    }
   },
-  "_title": "Tall condensed serif caps (Bodoni Moda Bold, squeezed to 82%) + a script line tucked under it. Soft dark halo so it reads on light walls. Fades in and rises, holds, fades.",
+  "_title": "Kurt's title look (his 'Her first-date rule: white tablecloth only' edit): line 1 tall condensed serif caps (Bodoni Moda at its heaviest, high-contrast display cut (BodoniModa-BlackDisplay.ttf), squeezed to 80%), line 2 script (Pinyon Script) tucked over its bottom. Cream with a soft dark halo. Sits BEHIND her head: her hair and face are cut out with MediaPipe and laid back on top (behind_head). Fades in and rises, holds 6 s, fades.",
   "client_voice": {
-    "pitch": 0.84,
-    "formant": "shifted"
+    "pitch": 1.07,
+    "formant": "preserved"
   },
-  "_client_voice": "Cuts marked speaker=client always get this disguise (Kurt's rule, Dec 13).",
+  "_client_voice": "Cuts marked speaker=client get this disguise. 1.07 with formants kept = still a woman, just not her voice (Kurt picked voice-2, Dec 15). Never go below 0.93: it starts to sound male.",
   "loudness": -14,
   "endcard_fade": 0.4
 }
