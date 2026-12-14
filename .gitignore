@@ -1,0 +1,11 @@
+# Big media stays out of the save-point history (it lives on S: and Google Drive)
+*.mp4
+*.mov
+*.m4a
+*.mp3
+*.wav
+style-library/inbox/*
+style-library/references/*
+!style-library/**/.keep
+brain-cache/
+__pycache__/

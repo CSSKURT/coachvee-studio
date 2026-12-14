@@ -1,0 +1,18 @@
+{
+  "name": "TEST-filler",
+  "round": 1,
+  "offer": "baby-girl",
+  "video": "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.mp4",
+  "workdir": "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved_captions",
+  "start": 1664.0,
+  "end": 1674.0,
+  "hook": "5 signs you're his option,\nnot his priority",
+  "sub": "According to a matchmaker. Read the caption.",
+  "style": "clean-box",
+  "audio": "original",
+  "versions": {
+    "A": {"style": "clean-box"},
+    "B": {"style": "bold-center"},
+    "C": {"style": "soft-premium"}
+  }
+}

@@ -1,0 +1,33 @@
+youtube-to-shorts on this Windows PC - what differs from the Team Kit
+=====================================================================
+
+Location:   S:\yt-shorts   (fast NVMe SSD; D: is a hard disk, C: is low on space)
+  cache\    Whisper small (int8), Silero VAD, Robust Video Matting, fonts   (~376 MB)
+  venv\     Python 3.11 environment with sherpa-onnx, onnxruntime, numpy, pillow, soundfile
+  skill\    copy of the kit's youtube-to-shorts skill (scripts + docs)
+  yts.sh    helper that runs a skill script with the right settings:
+              bash /s/yt-shorts/yts.sh transcribe.py <W> --media <video> --lang tl
+
+Why not the kit's setup.sh as-is
+  - "python3" on this PC is the Microsoft Store shortcut, not real Python -> use the venv's python.
+  - Python 3.14 is the default here; the AI packages are installed for Python 3.11 instead (reliable wheels).
+  - pypi.org times out often from this network -> pip needs --timeout 60 --retries 15.
+
+Settings set by yts.sh
+  YTS_CACHE=S:/yt-shorts/cache   models + fonts location
+  PYTHONUTF8=1                   Windows otherwise writes Taglish text in the wrong encoding
+
+Code change (1 line), skill\scripts\render.py
+  The fonts-folder path given to ffmpeg's caption filter is now escaped like the .ass path.
+  Without it, the drive-letter colon (S:) breaks the final caption burn-in on Windows.
+  The original kit in Documents is unchanged.
+
+Speed tuning (2026-12-11), skill\scripts\transcribe.py + yts.sh
+  Whisper now uses 6 threads (YTS_THREADS=6) instead of all 16. The i5-14400F has 6 fast P-cores and
+  4 slow E-cores; using all 16 threads makes the fast cores wait. Measured on the full 84-min episode:
+  16 threads 54m13s -> 6 threads 36m35s (33% faster), transcript text identical in all 258 chunks.
+
+  Effects cut-out AI (fx.py) also reads YTS_FX_THREADS=6: Short with Frame Break 72.9s -> 63.0s (14% faster),
+  frames bit-identical (PSNR = inf). Rendering 3 Shorts in parallel only gained 11% -> not used.
+
+Leftover to delete by hand: D:\yt-shorts (first install attempt, before we found D: is a hard disk)

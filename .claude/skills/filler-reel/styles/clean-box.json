@@ -1,0 +1,27 @@
+{
+  "_notes": "Dark text on a white box near the top. Plain and readable, like a news headline. Close to the old filler reels.",
+  "font": "Lato Black",
+  "size": 70,
+  "color": "#111111",
+  "bold": false,
+  "uppercase": true,
+  "box": {
+    "color": "#FFFFFF",
+    "opacity": 1.0,
+    "padding": 20
+  },
+  "position": "top",
+  "margin_v": 260,
+  "side_margin": 110,
+  "sub_font": "Lato Black",
+  "sub_size": 42,
+  "sub_color": "#FFFFFF",
+  "sub_boxed": false,
+  "sub_gap": 24,
+  "outline": 3,
+  "shadow": 2,
+  "darken": 0.0,
+  "zoom": 0.04,
+  "text_fade_in_ms": 200,
+  "audio": "original"
+}

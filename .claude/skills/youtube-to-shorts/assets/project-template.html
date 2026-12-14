@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shorts project</title>
+<style>
+  :root{--bg:#0f0f10;--panel:#18181b;--line:#2a2a2f;--text:#f4f4f5;--muted:#a1a1aa;--accent:#ffd400;--accent-ink:#141414;--good:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+  header{padding:22px 28px 6px}
+  h1{margin:0;font-size:22px;letter-spacing:-.01em}
+  .sub{color:var(--muted);margin-top:4px}
+  .player{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg) 88%,transparent);padding:12px 28px 16px;display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start}
+  video#main{height:min(34vh,330px);width:auto;max-width:56vw;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+  .now{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .now .label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+  .now .t{font-size:18px;font-weight:700;margin:6px 0}
+  .now .q{color:var(--muted);font-size:14px;max-height:9.5em;overflow:auto}
+  .bar{height:6px;background:var(--line);border-radius:3px;margin-top:12px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--accent)}
+  .row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  button{font:inherit;border:1px solid var(--line);background:#232327;color:var(--text);padding:8px 12px;border-radius:9px;cursor:pointer}
+  button:hover{border-color:#4a4a52}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+  main{padding:4px 28px 120px}
+  .add{background:var(--panel);border:1px dashed #3a3a40;border-radius:12px;padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+  .add b{margin-right:6px}
+  input[type=text]{font:inherit;background:#0f0f10;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:7px 9px}
+  input.time{width:112px;font-variant-numeric:tabular-nums}
+  input.wide{flex:1;min-width:220px}
+  .err{color:#f87171;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s, box-shadow .15s}
+  .card.sel{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .card.playing{border-color:#60a5fa}
+  .thumb{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
+  .thumb img,.thumb video{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb .play{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .15s;background:rgba(0,0,0,.25)}
+  .thumb:hover .play{opacity:1}
+  .play span{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center}
+  .play span:after{content:"";border-left:16px solid #111;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+  .badge{position:absolute;font-size:12px;font-weight:700;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.75)}
+  .dur{right:8px;bottom:8px}
+  .score{left:8px;top:8px;background:var(--accent);color:var(--accent-ink)}
+  .custom{left:8px;top:8px;background:#60a5fa;color:#0b1220}
+  .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+  .head{font-weight:700;font-size:16px;outline:none;border-radius:6px}
+  .head:focus{background:#0f0f10;box-shadow:0 0 0 1px var(--line)}
+  .times{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px}
+  .quote{color:#d4d4d8;font-size:14px;border-left:3px solid var(--line);padding-left:10px}
+  .why{color:var(--muted);font-size:13px}
+  .pick{margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding-top:6px}
+  .pick label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}
+  .pick input{width:18px;height:18px;accent-color:var(--accent)}
+  .fx{border-top:1px solid var(--line);padding-top:8px}
+  .fx summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600;list-style:none}
+  .fx summary::-webkit-details-marker{display:none}
+  .fx summary b{color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{font-size:12px;padding:5px 9px;border-radius:99px;border:1px solid var(--line);background:#0f0f10;color:#d4d4d8;cursor:pointer;user-select:none}
+  .chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+  .chip.auto{border-style:dashed}
+  .tabs{display:flex;gap:6px;padding:0 28px;margin-top:10px}
+  .tab{padding:9px 14px;border-radius:10px 10px 0 0;border:1px solid var(--line);border-bottom:none;background:#141416;color:var(--muted);cursor:pointer;font-weight:700;font-size:14px}
+  .tab.on{background:var(--panel);color:var(--text)}
+  .vbadge{left:8px;top:8px;background:var(--accent);color:var(--accent-ink)}
+  .tbadge{left:8px;bottom:8px;background:rgba(0,0,0,.75)}
+  .rbadge{right:8px;top:8px;background:#f59e0b;color:#1a1204}
+  .bars{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .bar5{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .bar5 i{display:block;height:5px;border-radius:3px;background:var(--line);margin-top:3px;overflow:hidden}
+  .bar5 i b{display:block;height:100%;background:var(--accent)}
+  .risk{font-size:12px;color:#fbbf24;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:6px 8px}
+  .claims .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .claims .tools select{font:inherit;background:#0f0f10;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+  .crow{display:grid;grid-template-columns:64px 1fr auto;gap:16px;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .crow.playing{border-color:#60a5fa}
+  .vs{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:22px;background:#26262b}
+  .vs.hot{background:var(--accent);color:var(--accent-ink)} .vs.warm{background:#3f3a12;color:var(--accent)}
+  .vs small{display:block;font-size:9px;font-weight:700;letter-spacing:.06em;margin-top:-6px;opacity:.8}
+  .cmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .typ{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:#26262b;color:#e4e4e7}
+  .ctext{font-weight:700;font-size:15px;margin-bottom:4px}
+  .cquote{color:#d4d4d8;font-size:14px;font-style:italic;margin-bottom:6px}
+  .cbtns{display:flex;flex-direction:column;gap:6px}
+  .player.compact video#main{height:min(20vh,190px)}
+  .player.compact .now .q{max-height:3em}
+  .steps{display:flex;gap:10px;padding:12px 28px 4px;flex-wrap:wrap}
+  .step{display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:14px;border:1px solid var(--line);background:#141416;cursor:pointer;min-width:180px}
+  .step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#26262b;color:var(--muted)}
+  .step .l{font-weight:700;font-size:14px}
+  .step .st{font-size:12px;color:var(--muted)}
+  .step.done .n{background:var(--good);color:#06240f}
+  .step.wait .n{background:var(--accent);color:var(--accent-ink)}
+  .step.off{opacity:.45;cursor:default}
+  .step.on{border-color:var(--accent);background:var(--panel)}
+  .pane-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+  .pane-head h2{margin:0;font-size:18px}
+  .pane-head .sub2{color:var(--muted);font-size:13px}
+  .srow{display:grid;grid-template-columns:118px 46px 1fr;gap:12px;align-items:start;padding:9px 12px;border-radius:10px;border-left:3px solid transparent}
+  .srow:hover{background:#18181b}
+  .srow.inclaim{border-left-color:var(--accent);background:rgba(255,212,0,.04)}
+  .srow.playing{background:rgba(96,165,250,.12)}
+  .srow .tm{font:12px ui-monospace,Menlo,monospace;color:#93c5fd;cursor:pointer;padding-top:2px}
+  .srow .tm:hover{text-decoration:underline}
+  .srow .fc{font-size:10px;color:var(--muted);padding-top:3px}
+  .srow .fc i{display:block;height:4px;border-radius:2px;background:var(--line);margin-top:3px;overflow:hidden}
+  .srow .fc i b{display:block;height:100%;background:var(--good)}
+  .srow .tx{font-size:14.5px;line-height:1.55;color:#e4e4e7}
+  .srow .tx mark{background:var(--accent);color:var(--accent-ink);border-radius:3px}
+  .cchip{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:var(--accent);color:var(--accent-ink);margin-right:6px;cursor:pointer}
+  .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+  .scard{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .scard video{width:100%;aspect-ratio:9/16;background:#000;display:block}
+  .scard .b{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .scard .fn{font-size:12px;color:var(--muted);word-break:break-all}
+  .tags{color:#93c5fd;font-size:13px}
+  .empty{color:var(--muted);background:var(--panel);border:1px dashed #3a3a40;border-radius:12px;padding:28px;text-align:center}
+  .how{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:16px}
+  .how summary{cursor:pointer;padding:14px 18px;font-weight:700;list-style:none;display:flex;gap:10px;align-items:center}
+  .how summary::-webkit-details-marker{display:none}
+  .how summary .hint2{color:var(--muted);font-weight:500;font-size:13px}
+  .how .hb{padding:0 18px 18px;display:grid;gap:16px}
+  .crit{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  .crit div{background:#0f0f10;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .crit b{display:flex;justify-content:space-between;font-size:14px}
+  .crit b span{color:var(--accent)}
+  .crit p{margin:6px 0 0;color:var(--muted);font-size:12.5px;line-height:1.4}
+  .formula{font:13px ui-monospace,Menlo,monospace;background:#0f0f10;border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:#e4e4e7}
+  .bands{display:flex;gap:10px;flex-wrap:wrap;font-size:13px}
+  .bands span{display:inline-flex;gap:8px;align-items:center}
+  .sw{min-width:34px;height:24px;padding:0 6px;border-radius:6px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;font-style:normal}
+  .flags{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;font-size:12.5px;color:var(--muted)}
+  .flags b{color:#fbbf24}
+  .why2{margin-top:8px}
+  .why2 summary{cursor:pointer;color:#93c5fd;font-size:12.5px;list-style:none}
+  .why2 summary::-webkit-details-marker{display:none}
+  .why2 .calc{margin-top:6px;font:12px ui-monospace,Menlo,monospace;color:#d4d4d8;background:#0f0f10;border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.6}
+  .why2 .wtxt{margin-top:6px;font-size:13px;color:#d4d4d8}
+  @media (max-width:900px){.crit{grid-template-columns:1fr 1fr}}
+  .tray{position:fixed;left:0;right:0;bottom:0;background:#141416;border-top:1px solid var(--line);padding:12px 28px;display:flex;gap:14px;align-items:center;z-index:6}
+  .tray .count{font-weight:700}
+  .tray .hint{color:var(--muted);font-size:13px;flex:1}
+  textarea{width:100%;height:160px;background:#0f0f10;color:var(--text);border:1px solid var(--line);border-radius:10px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px}
+  dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(720px,92vw)}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  @media (max-width:900px){.player{grid-template-columns:1fr}video#main{height:auto;width:100%;max-width:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Shorts project</h1>
+  <div class="sub" id="subtitle"></div>
+</header>
+<nav class="steps" id="steps">
+  <div class="step" data-t="script"><span class="n">1</span><div><div class="l">Script</div><div class="st"></div></div></div>
+  <div class="step" data-t="claims"><span class="n">2</span><div><div class="l">Viral Picks</div><div class="st"></div></div></div>
+  <div class="step" data-t="clips"><span class="n">3</span><div><div class="l">Pick clips</div><div class="st"></div></div></div>
+  <div class="step" data-t="shorts"><span class="n">4</span><div><div class="l">Shorts</div><div class="st"></div></div></div>
+</nav>
+
+<section class="player">
+  <video id="main" controls preload="metadata"></video>
+  <div class="now">
+    <div class="label">Now playing</div>
+    <div class="t" id="nowT">Click a card to play that exact clip</div>
+    <div class="q" id="nowQ">Playback stops at the segment's end time. Edit the times on a card to tighten it, then replay.</div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="row">
+      <button id="replay">Replay</button>
+      <button id="nudgeS">Start −1s</button><button id="nudgeS2">Start +1s</button>
+      <button id="nudgeE">End −1s</button><button id="nudgeE2">End +1s</button>
+    </div>
+  </div>
+</section>
+
+
+<main>
+ <section id="pane-script" style="display:none">
+  <div class="pane-head"><h2>Script</h2><span class="sub2" id="scriptSub"></span><span style="flex:1"></span>
+    <input type="text" id="sq" placeholder="Search the script…" style="width:260px">
+    <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="sfocus"> Only when the focus person is on camera</label>
+    <button id="scopy">Copy script</button></div>
+  <div id="slist"></div>
+ </section>
+ <section id="pane-clips" style="display:none">
+  <div class="add">
+    <b>Add a segment</b>
+    <input class="time" type="text" id="addS" placeholder="start 48:05">
+    <span>to</span>
+    <input class="time" type="text" id="addE" placeholder="end 48:51">
+    <input class="wide" type="text" id="addH" placeholder="Headline (optional)">
+    <button class="primary" id="addBtn">Add &amp; preview</button>
+    <span class="err" id="addErr"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+ </section>
+ <section id="pane-claims" class="claims" style="display:none">
+  <div class="empty" id="claimsEmpty" style="display:none">Claude hasn't analysed the claims yet. This tab fills in after step 2.</div>
+  <details class="how" id="how">
+    <summary>ⓘ How scoring works <span class="hint2">5 criteria → one viral score out of 100</span></summary>
+    <div class="hb">
+      <div>Claude reads the whole script and lists every claim the focus person makes (hot takes, advice, stories, science, stats, myth-busters, confessions, credentials). Each claim is scored <b>0–10</b> on five criteria:</div>
+      <div class="crit">
+        <div><b>Hook <span>25%</span></b><p>Would the first line stop a scroll? Surprising, concrete openers score high; filler and slow starts score low.</p></div>
+        <div><b>Emotion <span>25%</span></b><p>Does it make you feel something: tears, laughter, outrage, awe? A raw admission or a voice breaking scores high.</p></div>
+        <div><b>Debate <span>20%</span></b><p>Will people argue in the comments? Topics that split viewers (gender, money, culture) score high and also carry more risk.</p></div>
+        <div><b>Relatable <span>15%</span></b><p>Will viewers see themselves in it? Breakups, long distance, dating rules everyone has heard.</p></div>
+        <div><b>Share <span>15%</span></b><p>Would someone send it to a friend or save it? Quotable rules and "tag someone who…" lines.</p></div>
+      </div>
+      <div class="formula">Viral score = 10 × (0.25·Hook + 0.25·Emotion + 0.20·Debate + 0.15·Relatable + 0.15·Share)
+        <br>Example: Hook 9, Emotion 6, Debate 8, Relatable 9, Share 9 → 10 × (2.25 + 1.5 + 1.6 + 1.35 + 1.35) = <b style="color:var(--accent)">80</b></div>
+      <div class="bands">
+        <span><i class="sw" style="background:var(--accent);color:var(--accent-ink)">75+</i> Strong viral potential: lead with these</span>
+        <span><i class="sw" style="background:#3f3a12;color:var(--accent)">60+</i> Good: solid Shorts, mix them in</span>
+        <span><i class="sw" style="background:#26262b;color:#e4e4e7">&lt;60</i> Weaker: niche, slow, or better as support clips</span>
+      </div>
+      <div>Two adjustments: a great idea delivered with lots of filler gets a lower Hook, and if the focus person is on camera less than half the time, Hook drops by 2. Hook and emotion weigh most because they decide whether people stop and keep watching.</div>
+      <div><b>Risk flags</b> (⚠) don't lower the score. They tell you what to decide before posting:</div>
+      <div class="flags">
+        <div><b>verify</b>: a stat, study, expert or "first/only" claim to check</div>
+        <div><b>generalization</b>: a sweeping statement about a nationality, gender or group</div>
+        <div><b>named person</b>: mentions a real person or client</div>
+        <div><b>sensitive</b>: divorce, abuse, health, sex or other private topics</div>
+        <div><b>out of context</b>: could mislead without the lines before or after</div>
+      </div>
+      <div style="color:var(--muted);font-size:12.5px">Scores are Claude's judgement from the transcript and the camera map, not a prediction from platform data. Use them to rank and compare, then trust your own read of the audience.</div>
+    </div>
+  </details>
+  <div class="tools">
+    <b>AI picks: everything the focus person claims, ranked by viral potential.</b>
+    <span style="flex:1"></span>
+    <select id="ctype"><option value="">All types</option></select>
+    <label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="cflag"> Flagged only</label>
+    <select id="csort"><option value="viral">Sort: viral score</option><option value="time">Sort: time</option></select>
+  </div>
+  <div id="clist"></div>
+ </section>
+ <section id="pane-shorts" style="display:none">
+  <div class="pane-head"><h2>Finished Shorts</h2><span class="sub2" id="shortsSub"></span></div>
+  <div class="sgrid" id="sgrid"></div>
+ </section>
+</main>
+
+<div class="tray" id="tray">
+  <span class="count" id="count">0 selected</span>
+  <span class="hint">Tick “Make reel” on the clips you want, then copy and paste the selection back to Claude.</span>
+  <button id="clear">Clear</button>
+  <button class="primary" id="copy">Copy selection for Claude</button>
+</div>
+
+<dialog id="dlg">
+  <p id="dlgMsg" style="margin-top:0"></p>
+  <textarea id="out" readonly></textarea>
+  <div class="row" style="justify-content:flex-end"><button id="close">Close</button></div>
+</dialog>
+
+<script>
+const DATA = __DATA__;
+const FX = [["auto","✨ Let Claude pick"],["snap_zoom","Snap Zoom"],["digital_zoom","Digital Zoom"],["zoom_through_cut","Zoom Through Cut"],["dolly_zoom","Dolly Zoom"],
+ ["zoom_portal","Zoom Portal"],["frame_escape","Frame Escape"],["frame_break","Frame Break"],["orbit","Orbit"],["paper_cutout","Paper Cutout"],["studio_reveal","Studio Reveal"],
+ ["green_screen","Green Screen"],["broll_overlay","B-roll Overlay"],["phone_mockup","Phone Mockup"],["magazine_cover","Magazine Cover"],["liquid_glass","Liquid Glass"],
+ ["headline_storm","Headline Storm"],["checklist","Checklist"],["checklist_pop","Checklist Pop"],["chat_takeover","Chat Takeover"],["growth_curve","Growth Curve"]];
+const KEY = "yts-review:" + DATA.video;
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = (s%60);
+  const xs = (x < 10 ? "0" : "") + x.toFixed(1).replace(/\.0$/, "");
+  return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + xs; };
+const nl = t => String(t || "").replace(/\\N/g, " ");
+const cap = t => t ? t[0].toUpperCase() + t.slice(1) : "";
+const parse = v => { v = String(v).trim(); if (!v) return NaN; if (!v.includes(":")) return parseFloat(v);
+  return v.split(":").reduce((acc, p) => acc*60 + parseFloat(p), 0); };
+
+let state;
+try { state = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { state = null; }
+if (!state || state.version !== DATA.version) state = { version: DATA.version, items: DATA.candidates.map(c => ({...c, selected: false})) };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+$("title").textContent = DATA.title || "Shorts review";
+$("subtitle").textContent = (DATA.focus ? "Focus: " + DATA.focus + " · " : "") + "Source: " + DATA.video + (DATA.updated ? " · Updated " + DATA.updated : "");
+const V = $("main"); V.src = DATA.video;
+let cur = null;
+
+function play(it) {
+  cur = it;
+  document.querySelectorAll(".card").forEach(c => c.classList.toggle("playing", c.dataset.id === it.id));
+  $("nowT").textContent = (nl(it.headline) || it.id) + "  ·  " + fmt(it.start) + (it.end != null ? "–" + fmt(it.end) + "  (" + Math.round(it.end - it.start) + "s)" : " onward");
+  $("nowQ").textContent = it.quote || it.summary || "";
+  V.currentTime = it.start; V.play().catch(() => {});
+  if (!it.noScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+V.addEventListener("timeupdate", () => {
+  if (!cur) return;
+  const p = cur.end != null ? (V.currentTime - cur.start) / (cur.end - cur.start) : 0;
+  $("prog").style.width = Math.min(100, Math.max(0, p*100)) + "%";
+  if (cur.end != null && V.currentTime >= cur.end) { V.pause(); V.currentTime = cur.end; }
+});
+$("replay").onclick = () => cur && play(cur);
+const nudge = (k, d) => { if (!cur) return; cur[k] = Math.max(0, +(cur[k] + d).toFixed(2)); save(); render(); play(cur); };
+$("nudgeS").onclick = () => nudge("start", -1); $("nudgeS2").onclick = () => nudge("start", 1);
+$("nudgeE").onclick = () => nudge("end", -1);   $("nudgeE2").onclick = () => nudge("end", 1);
+
+function card(it) {
+  const el = document.createElement("div");
+  el.className = "card" + (it.selected ? " sel" : ""); el.dataset.id = it.id;
+  const dur = it.end - it.start;
+  const media = it.thumb ? `<img src="${it.thumb}" alt="" loading="lazy">`
+                         : `<video src="${DATA.video}#t=${it.start + 1}" preload="metadata" muted playsinline></video>`;
+  const warn = (dur < 15 || dur > 60) ? ` ⚠` : "";
+  el.innerHTML = `
+    <div class="thumb">${media}
+      ${it.custom ? `<span class="badge custom">Custom</span>` : (it.viral != null ? `<span class="badge vbadge" title="Viral potential (0-100)">🔥 ${it.viral}</span>` : (it.score ? `<span class="badge score">${it.score}/10</span>` : ""))}
+      ${it.type ? `<span class="badge tbadge">${cap(it.type)}</span>` : ""}
+      ${(it.risk && it.risk.length) ? `<span class="badge rbadge" title="${it.risk.join(' | ').replace(/"/g,'&quot;')}">⚠ ${it.risk.length}</span>` : ""}
+      <span class="badge dur">${Math.round(dur)}s${warn}</span>
+      <div class="play"><span></span></div>
+    </div>
+    <div class="body">
+      <div class="head" contenteditable="true" spellcheck="false"></div>
+      <div class="times"><input class="time s" type="text"> – <input class="time e" type="text"></div>
+      ${it.quote ? `<div class="quote"></div>` : ""}
+      ${it.why ? `<div class="why"></div>` : ""}
+      ${it.scores ? `<div class="bars">${["hook","emotion","controversy","relatability","shareability"].map(k => `<div class="bar5" title="${k}: ${it.scores[k] ?? 0}/10">${({hook:"Hook",emotion:"Emotion",controversy:"Debate",relatability:"Relatable",shareability:"Share"})[k]}<i><b style="width:${(it.scores[k] ?? 0)*10}%"></b></i></div>`).join("")}</div>` : ""}
+      ${(it.risk && it.risk.length) ? `<div class="risk"></div>` : ""}
+      <details class="fx"><summary>Effects: <b class="fxn"></b></summary><div class="chips"></div></details>
+      <div class="pick">
+        <label><input type="checkbox" ${it.selected ? "checked" : ""}> Make reel</label>
+        ${it.custom ? `<button class="rm">Remove</button>` : ""}
+      </div>
+    </div>`;
+  el.querySelector(".head").textContent = nl(it.headline) || "(add a headline)";
+  if (it.quote) el.querySelector(".quote").textContent = "“" + it.quote + "”";
+  if (it.why) el.querySelector(".why").textContent = it.why;
+  if (it.risk && it.risk.length) el.querySelector(".risk").textContent = "⚠ " + it.risk.join("  ·  ");
+  it.effects = it.effects || [];
+  const fxn = el.querySelector(".fxn"), chips = el.querySelector(".chips");
+  const fxLabel = () => { fxn.textContent = it.effects.length ? it.effects.map(k => (FX.find(f => f[0] === k) || [k, k])[1]).join(", ") : "none"; };
+  FX.forEach(([k, label]) => { const c = document.createElement("span"); c.className = "chip" + (k === "auto" ? " auto" : "") + (it.effects.includes(k) ? " on" : ""); c.textContent = label;
+    c.onclick = () => { if (k === "auto") it.effects = it.effects.includes("auto") ? [] : ["auto"]; else { it.effects = it.effects.filter(x => x !== "auto");
+      it.effects = it.effects.includes(k) ? it.effects.filter(x => x !== k) : [...it.effects, k]; }
+      chips.querySelectorAll(".chip").forEach((ch, i) => ch.classList.toggle("on", it.effects.includes(FX[i][0]))); fxLabel(); save(); };
+    chips.appendChild(c); });
+  fxLabel();
+  const s = el.querySelector(".s"), e = el.querySelector(".e");
+  s.value = fmt(it.start); e.value = fmt(it.end);
+  el.querySelector(".thumb").onclick = () => play(it);
+  el.querySelector(".head").onblur = ev => { it.headline = ev.target.textContent.trim(); save(); };
+  const setT = () => { const a = parse(s.value), b = parse(e.value);
+    if (isNaN(a) || isNaN(b) || b <= a) { s.value = fmt(it.start); e.value = fmt(it.end); return; }
+    it.start = a; it.end = b; save(); render(); };
+  s.onchange = setT; e.onchange = setT;
+  el.querySelector("input[type=checkbox]").onchange = ev => { it.selected = ev.target.checked; save(); el.classList.toggle("sel", it.selected); tally(); };
+  const rm = el.querySelector(".rm"); if (rm) rm.onclick = () => { state.items = state.items.filter(x => x !== it); save(); render(); };
+  return el;
+}
+function render() { const g = $("grid"); g.innerHTML = ""; state.items.forEach(it => g.appendChild(card(it))); tally();
+  if (cur) document.querySelectorAll(".card").forEach(c => c.classList.toggle("playing", c.dataset.id === cur.id)); }
+function tally() { $("count").textContent = state.items.filter(i => i.selected).length + " selected"; }
+
+$("addBtn").onclick = () => {
+  const a = parse($("addS").value), b = parse($("addE").value);
+  if (isNaN(a) || isNaN(b) || b <= a) { $("addErr").textContent = "Use times like 48:05 and 48:51 (end after start)."; return; }
+  if (V.duration && b > V.duration + 0.5) { $("addErr").textContent = "End is past the end of the video (" + fmt(V.duration) + ")."; return; }
+  $("addErr").textContent = "";
+  const n = state.items.filter(i => i.custom).length + 1;
+  const it = { id: "custom" + n, start: a, end: b, headline: $("addH").value.trim(), custom: true, selected: true };
+  state.items.unshift(it); save(); render(); play(it);
+  $("addS").value = $("addE").value = $("addH").value = "";
+};
+$("clear").onclick = () => { state.items.forEach(i => i.selected = false); save(); render(); };
+$("copy").onclick = async () => {
+  const sel = state.items.filter(i => i.selected);
+  if (!sel.length) { $("dlgMsg").textContent = "Nothing selected yet. Tick “Make reel” on at least one card."; $("out").value = ""; $("dlg").showModal(); return; }
+  const payload = { shorts_selection: { video: DATA.video, clips: sel.map(i => ({ id: i.id, start: +i.start.toFixed(2), end: +i.end.toFixed(2),
+    time: fmt(i.start) + "-" + fmt(i.end), headline: i.headline || "", effects: i.effects || [], claim: i.claim || null, custom: !!i.custom })) } };
+  const txt = "Make these into Shorts:\n" + JSON.stringify(payload, null, 1);
+  $("out").value = txt;
+  let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  $("dlgMsg").textContent = ok ? `Copied ${sel.length} clip(s). Paste it into your chat with Claude.` : "Select all the text below, copy it, and paste it into your chat with Claude.";
+  $("dlg").showModal(); if (!ok) { $("out").focus(); $("out").select(); }
+};
+$("close").onclick = () => $("dlg").close();
+const CL = DATA.claims || [];
+const TR = DATA.transcript || [];
+const SH = DATA.shorts || [];
+if (CL.length) [...new Set(CL.map(c => c.type))].forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = cap(t); $("ctype").appendChild(o); });
+const stepState = {
+  script: TR.length ? ["done", TR.length + " lines · " + fmt(TR[TR.length - 1].e)] : ["wait", "Claude is transcribing…"],
+  claims: CL.length ? ["done", CL.length + " claims · top " + Math.max(...CL.map(c => c.viral))] : (TR.length ? ["wait", "Claude is analysing…"] : ["off", "After the script"]),
+  clips: state.items.length ? [SH.length ? "done" : "wait", SH.length ? "Pick more anytime" : "Your turn: pick clips"] : ["off", "After the claims"],
+  shorts: SH.length ? ["done", SH.length + " Short" + (SH.length > 1 ? "s" : "") + " ready"] : (state.items.length ? ["off", "After you pick"] : ["off", "Last step"]),
+};
+function showStep(t) {
+  if (stepState[t][0] === "off" && !(t === "claims" && TR.length)) return;
+  document.querySelectorAll(".step").forEach(x => x.classList.toggle("on", x.dataset.t === t));
+  ["script", "claims", "clips", "shorts"].forEach(k => $("pane-" + k).style.display = k === t ? "" : "none");
+  $("tray").style.display = t === "clips" ? "flex" : "none";
+  document.querySelector(".player").style.display = t === "shorts" ? "none" : "";
+  document.querySelector(".player").classList.toggle("compact", t === "script");
+  try { localStorage.setItem(KEY + ":tab", t); } catch (e) {}
+}
+document.querySelectorAll(".step").forEach(x => {
+  const [cls, txt] = stepState[x.dataset.t]; x.classList.add(cls); x.querySelector(".st").textContent = txt;
+  x.onclick = () => showStep(x.dataset.t);
+});
+$("claimsEmpty").style.display = CL.length ? "none" : "";
+// ---- Script tab
+function claimAt(s, e) { return CL.filter(c => c.start < e && c.end > s).sort((a, b) => b.viral - a.viral)[0]; }
+function renderScript() {
+  const q = $("sq").value.trim().toLowerCase(), onlyF = $("sfocus").checked, box_ = $("slist"); box_.innerHTML = "";
+  let n = 0;
+  TR.forEach(r => {
+    if (onlyF && (r.f ?? 100) < 50) return;
+    if (q && !r.t.toLowerCase().includes(q)) return;
+    n++;
+    const c = claimAt(r.s, r.e); const row = document.createElement("div"); row.className = "srow" + (c ? " inclaim" : "");
+    row.innerHTML = `<div class="tm">${fmt(r.s)}–${fmt(r.e)}</div><div class="fc" title="Focus person on camera">${r.f != null ? r.f + "%" : ""}<i><b style="width:${r.f ?? 0}%"></b></i></div><div class="tx"></div>`;
+    const tx = row.querySelector(".tx");
+    if (c) { const ch = document.createElement("span"); ch.className = "cchip"; ch.textContent = "🔥" + c.viral + " " + cap(c.type); ch.title = c.claim; ch.onclick = () => { showStep("claims"); setTimeout(() => { const el = document.querySelector('.crow[data-id="' + c.id + '"]'); if (el) el.scrollIntoView({ block: "center" }); }, 50); }; tx.appendChild(ch); }
+    if (q) { const i = r.t.toLowerCase().indexOf(q); tx.append(r.t.slice(0, i)); const m = document.createElement("mark"); m.textContent = r.t.slice(i, i + q.length); tx.append(m, r.t.slice(i + q.length)); }
+    else tx.append(r.t);
+    row.querySelector(".tm").onclick = () => { document.querySelectorAll(".srow").forEach(x => x.classList.toggle("playing", x === row)); play({ id: "script", start: r.s, end: null, headline: "Script", quote: r.t, noScroll: false }); };
+    box_.appendChild(row);
+  });
+  $("scriptSub").textContent = TR.length ? (n + " of " + TR.length + " lines" + (CL.length ? " · yellow = part of a viral claim" : "")) : "";
+  if (!TR.length) box_.innerHTML = '<div class="empty">The script appears here as soon as Claude finishes transcribing.</div>';
+}
+$("sq").oninput = renderScript; $("sfocus").onchange = renderScript;
+$("scopy").onclick = async () => { const t = TR.map(r => "[" + fmt(r.s) + "] " + r.t).join("\n"); try { await navigator.clipboard.writeText(t); $("scopy").textContent = "Copied ✓"; } catch (e) { $("out").value = t; $("dlgMsg").textContent = "Select all and copy:"; $("dlg").showModal(); } setTimeout(() => $("scopy").textContent = "Copy script", 1500); };
+// ---- Shorts tab
+function renderShorts() {
+  const g = $("sgrid"); g.innerHTML = "";
+  $("shortsSub").textContent = SH.length ? SH.length + " ready · saved in your folder" : "";
+  if (!SH.length) { g.innerHTML = '<div class="empty">Your finished Shorts will play here after Claude edits the clips you pick in step 3.</div>'; return; }
+  SH.forEach(x => {
+    const c = document.createElement("div"); c.className = "scard";
+    c.innerHTML = `<video src="${x.file}#t=0.5" controls preload="metadata" playsinline></video><div class="b"><div class="head"></div>
+      <div class="cmeta">${x.length ? Math.round(x.length) + "s" : ""}${x.viral != null ? " · 🔥 " + x.viral : ""}${x.effects && x.effects.length ? " · ✨ " + x.effects.join(", ") : ""}</div>
+      <div class="tags"></div>${x.risk && x.risk.length ? '<div class="risk"></div>' : ""}<div class="fn"></div></div>`;
+    c.querySelector(".head").textContent = x.title || x.name; c.querySelector(".tags").textContent = (x.hashtags || []).join(" ");
+    if (x.risk && x.risk.length) c.querySelector(".risk").textContent = "⚠ Check before posting: " + x.risk.join("  ·  ");
+    c.querySelector(".fn").textContent = x.file; g.appendChild(c);
+  });
+}
+function renderClaims() {
+  const ty = $("ctype").value, fl = $("cflag").checked, so = $("csort").value; const box_ = $("clist"); box_.innerHTML = "";
+  let L = CL.filter(c => (!ty || c.type === ty) && (!fl || (c.risk && c.risk.length)));
+  L = L.slice().sort((a, b) => so === "time" ? a.start - b.start : b.viral - a.viral);
+  L.forEach(c => {
+    const r = document.createElement("div"); r.className = "crow"; r.dataset.id = c.id;
+    const added = state.items.some(i => i.claim === c.id || (Math.abs(i.start - c.start) < 3 && Math.abs(i.end - c.end) < 3));
+    r.innerHTML = `<div class="vs ${c.viral >= 75 ? "hot" : c.viral >= 60 ? "warm" : ""}"><div>${c.viral}<small>VIRAL</small></div></div>
+      <div><div class="cmeta"><span class="typ">${cap(c.type || "claim")}</span><span>${fmt(c.start)}–${fmt(c.end)} · ${Math.round(c.end - c.start)}s</span></div>
+      <div class="ctext"></div><div class="cquote"></div>
+      <div class="bars">${["hook","emotion","controversy","relatability","shareability"].map(k => `<div class="bar5" title="${k}: ${(c.scores||{})[k] ?? 0}/10">${({hook:"Hook",emotion:"Emotion",controversy:"Debate",relatability:"Relatable",shareability:"Share"})[k]}<i><b style="width:${((c.scores||{})[k] ?? 0)*10}%"></b></i></div>`).join("")}</div>
+      ${(c.risk && c.risk.length) ? `<div class="risk" style="margin-top:8px"></div>` : ""}
+      <details class="why2"><summary>Why ${c.viral}? ▸</summary><div class="calc"></div>${c.why ? '<div class="wtxt"></div>' : ""}</details></div>
+      <div class="cbtns"><button class="pl">▶ Play</button><button class="ad ${added ? "" : "primary"}" ${added ? "disabled" : ""}>${added ? "In clips" : "+ Add as clip"}</button></div>`;
+    r.querySelector(".ctext").textContent = c.claim; r.querySelector(".cquote").textContent = c.quote ? "“" + c.quote + "”" : "";
+    { const sc = c.scores || {}, W5 = [["hook", "Hook", .25], ["emotion", "Emotion", .25], ["controversy", "Debate", .20], ["relatability", "Relatable", .15], ["shareability", "Share", .15]];
+      const parts = W5.map(([k, lbl, w]) => `${lbl.padEnd(9, " ")} ${String(sc[k] ?? 0).padStart(2, " ")}/10 × ${w.toFixed(2)} = ${((sc[k] ?? 0) * w).toFixed(2)}`);
+      const sum = W5.reduce((a, [k, , w]) => a + (sc[k] ?? 0) * w, 0);
+      r.querySelector(".calc").innerHTML = parts.map(x => x.replace(/ /g, "&nbsp;")).join("<br>") + `<br>Total ${sum.toFixed(2)} × 10 = <b style="color:var(--accent)">${c.viral}</b>`;
+      if (c.why) r.querySelector(".wtxt").textContent = "Why it can travel: " + c.why; }
+    if (c.risk && c.risk.length) r.querySelector(".risk").textContent = "⚠ " + c.risk.join("  ·  ");
+    r.querySelector(".pl").onclick = () => { document.querySelectorAll(".crow").forEach(x => x.classList.toggle("playing", x === r)); play({ ...c, headline: c.hook_text || c.claim }); };
+    r.querySelector(".ad").onclick = () => {
+      const it = { id: "claim-" + c.id, claim: c.id, start: c.start, end: c.end, headline: c.hook_text || "", quote: c.quote, why: c.title ? "Title idea: " + c.title : "",
+                   type: c.type, scores: c.scores, viral: c.viral, risk: c.risk || [], selected: true, custom: false };
+      state.items.unshift(it); save(); render(); renderClaims();
+    };
+    box_.appendChild(r);
+  });
+}
+["ctype", "cflag", "csort"].forEach(id => $(id).onchange = renderClaims);
+render(); renderClaims(); renderScript(); renderShorts();
+let startTab; try { startTab = localStorage.getItem(KEY + ":tab"); } catch (e) {}
+const latest = SH.length ? "shorts" : state.items.length ? "clips" : CL.length ? "claims" : "script";
+if (DATA.build !== (function(){ try { return localStorage.getItem(KEY + ":build"); } catch (e) { return null; } })()) startTab = latest;  // a new step finished since last visit: jump to it
+try { localStorage.setItem(KEY + ":build", DATA.build); } catch (e) {}
+showStep(startTab && stepState[startTab][0] !== "off" ? startTab : latest);
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+# Studio editing team: refined plan (DRAFT, Dec 13, 2026)
+
+Status (Dec 13, evening): **built and tested, waiting for Kurt's notes.** This adds to `two-seat-studio.md`. Where the two disagree, this file wins.
+
+What exists now:
+- **Talking-reel skill** (`.claude/skills/talking-reel`): Finisher A = `styles/house.json`, Finisher B = `styles/bold-modern.json`. Test: `S:\yt-shorts\review\TEST-clienttalk\` (v1A 49 s, v1B 30 s, and `compare_with_OUTPUT433.jpg`).
+- **Drive repository** "Coach Vee Content", with folders, a READ ME FIRST naming guide and 2 end cards (Strategic Consultation, Baby Girl).
+- **Pipeline Sheet:** a Client talk type, virality columns X–AB, a Trial Results tab, statuses "Trial posted" and "Shared to followers", and 3 ideas a day × 2 versions in Lists.
+- **Subagents** (Dec 13, night): `.claude/agents/` story-editor, finisher, qc-checker, results-analyst. Filler reels now also end on the offer's card.
+- **Prompts:** Prompt 8 (the Studio shift, Producer) and the Strategist instructions (scores, offer map, A/T/C topics) are updated in `PROMPTS.md`.
+
+## 1. Decisions (Kurt, Dec 13)
+
+| Topic | Decision |
+|---|---|
+| Where editing happens | Only on the Studio seat (the PC). The Studio makes the **story cut and the polish**. Kurt and Jef only review. |
+| Daily output | 3 ideas × 2 versions = **6 trial reels a day**: 1 interview/podcast reel, 1 filler reel, 1 Coach Vee and client talk. |
+| How versions differ | Each version gets a different **hook (first 3 s)**, a different **story order and length**, and a different **visual style**. |
+| Offer rule (strict) | An idea has **one** offer. Every version ends with that offer's end card and CTA, and nothing else. |
+| Idea review (Strategist seat) | Each idea comes with: a score against Coach Vee's past winners, trend momentum, an AI virality score from 1 to 10 with the reasons, and offer fit. |
+| Client talks | Coach Vee sits at a laptop and the client is heard, not seen. **Always disguise the client's voice** and cut anything that identifies them: names, country, job, workplace. |
+| Results | The Studio pulls stats automatically (Supermetrics, if it covers trial reels). **A person confirms** which version gets shared to followers. |
+| Output size | **1080×1920**, 30 fps, audio at -14 LUFS. |
+| Raw footage | One shared Google Drive repository (see section 5). |
+
+## 2. Kurt's house style
+
+Learned from OUTPUT417–446 in `D:\Kurt\Downloads` and from the Katana Lab chat. Frame grids are in `S:\yt-shorts\review\kurt-refs\`.
+
+**Story**
+- Talking reels run 40–60 s and are almost always one continuous shot (0 scene cuts in 424, 433 and 439).
+- The story is **rebuilt, not trimmed**. Example: OUTPUT433 turns a 2:42 raw clip (IMG_9255) into about 40 s. It opens on the strongest line, "it's not fair for your partner to make him or her the source of your happiness", which sits about 20 s into the raw. It then jumps forward and back to build the argument.
+
+**Title**
+- Sits at the top in tall, condensed serif capitals in ivory ("HER SECRET DATE TEST", "STOP MAKING HIM…").
+- An optional second line in italic script ("can he handle it?").
+- Can sit behind Coach Vee's head (skill `mm-title-behind-head`, using MediaPipe).
+
+**Captions**
+- 2–4 words at a time in white bold sans (Inter), in the lower middle of the frame.
+- 1–2 key words per line in **red italic serif** ("stabbed", "love life", "romantic movies").
+- Captions never cover her chin or face. Katana moves them from y 1130 to y 1200 during punch-ins.
+
+**Polish**
+- "Fresh" colour grade with no vignette.
+- Subtle under-eye retouch that tracks her face.
+- Punch-ins alternate between 100% and 115% each sentence, centred on her face.
+- Audio levelled to -14 LUFS.
+
+**Privacy**
+- Client faces are blurred (424, 439) and client voices are filtered.
+- Cleavage blur only when asked.
+
+**Ending**
+- The offer's end card: "System in Love" for the Strategic Consultation, or the "8–5 Lady Boss, After 5 Baby Girl" book card for /babygirl.
+- Sometimes a falling-hearts overlay.
+
+**Filler reels** (OUTPUT425, 18 s)
+- Slow, editorial photos of Coach Vee with thin serif words ("Lady Boss", "Baby Girl", "You are both."), ending on the book card.
+- This is quieter than the filler template v1 we built (bold Anton, boxes). v1 needs a house style that matches this.
+
+**Topic mining** (from Katana)
+- Topics are tagged by funnel stage: **A** = Awareness, **T** = Trust, **C** = Conversion.
+- Each topic gets a code (A1, T2…), a hook, IN→OUT timestamps, its offer and privacy flags.
+
+## 3. Offer map (one offer per idea)
+
+| Offer | Link | Topics it fits |
+|---|---|---|
+| Baby Girl book | matchmakingmanila.com/babygirl | Lady-boss dating struggles, polarity, receiving |
+| FFA ebook / ebook + coaching | matchmakingmanila.com/ffa | Femininity, magnetism, receiving vs chasing |
+| ABCs of Dating ebook | matchmakingmanila.com/checkout | Love across cultures, foreigners and Filipinas |
+| Matchmaking Consultation | matchmakingmanila.com/consult | "Is matchmaking for me?", readiness, vetting |
+| Strategic Consultation | matchmakingmanila.com/training | Stuck, repeating patterns, not ready for matchmaking |
+| Masterclass | matchmakingmanila.com/masterclass | Dating with a system, attraction science, standards |
+
+The Katana chat found some problems on the live pages (prices that don't match, a "guaranteed" headline, broken privacy links). They're listed there for Weng and Em.
+
+## 4. The editing team (subagents on the Studio seat)
+
+| Role | Job |
+|---|---|
+| **Producer** (the main Studio session) | Reads approved ideas from the Pipeline, writes each job's brief, hands the work to the subagents below, sends versions to Telegram, logs every round. Prompt 8 in `PROMPTS.md`. |
+| **Story editor** (`.claude/agents/story-editor.md`) | Finds the raw clip, gets word timings, works out who speaks, writes **two different cuts** (different hook, order and length) into recipe.json, and cuts out anything that identifies a client. |
+| **Finisher** (`.claude/agents/finisher.md`, one run per version) | Version A in the house style (section 2), version B in the second look. A and B render at the same time. |
+| **QC checker** (`.claude/agents/qc-checker.md`) | Runs the checklist in `engine-and-qc.md`, plus: captions match the audio, the offer matches the idea, the client is disguised, nothing identifies a client, the safe zones are clear, A and B really differ. |
+| **Results analyst** (`.claude/agents/results-analyst.md`) | Pulls trial numbers 48–72 h after posting, suggests a winner with the reason, drafts the lesson for the Brain. A person confirms. |
+
+**Shift:** the Studio window is open 1 PM to 12 AM (Kurt opens it with `Start Studio.cmd`, which starts the shift by itself). It checks every 15 minutes, catches up on start (replies, open revisions, approved ideas, due results), posts a 9 PM summary and a closing note. The Strategist stays on claude.ai, so planning works any time.
+
+Daily flow:
+1. Ideas are approved.
+2. The Studio makes 6 versions and runs QC.
+3. It sends them to Telegram, and Kurt or Jef reply with changes.
+4. Once Kurt gives the final OK, a person posts each version as a trial reel. Claude never posts.
+5. The Studio pulls the stats, a person confirms the winner, and the winner is shared to followers.
+6. What won and why goes into the Brain.
+
+**Instagram trial reels (check before day 1)**
+- Meta's own page says trial reels are shown to non-followers first. You can share a reel to followers yourself, or let Instagram do it automatically when it performs well: [Instagram creators blog](https://creators.instagram.com/blog/instagram-trial-reels).
+- There is **no official daily limit**. A third-party guide says some accounts get about 5 a day and that going over can pause the feature: [Publer](https://publer.com/blog/en/instagram-trial-reels-guide/). Before day 1, check Coach Vee's app for her cap. If it's 5, post 5 trials and 1 normal reel.
+- Another third-party source says trial reels need a public account with 1,000+ followers: [SocialPilot](https://www.socialpilot.co/de/blog/instagram-reels-algorithm).
+
+## 5. Drive repository (proposal)
+
+```
+Coach Vee Content/
+├─ 1 RAW/
+│  ├─ Podcasts & Interviews/   POD_
+│  ├─ Client Talks/            CLIENT_
+│  ├─ Coach Vee Solo/          SOLO_
+│  ├─ B-roll & Lifestyle/      BROLL_
+│  └─ Photos/                  PHOTO_
+├─ 2 REVIEW/          (the Studio puts versions here, one folder per Job ID)
+├─ 3 READY TO POST/   (Kurt-approved finals)
+├─ 4 BRAND KIT/       (end card per offer, fonts, logos, music)
+└─ 5 INSPO REELS/     (reference reels, one subfolder per style)
+```
+
+**File name:** `TYPE_YYYY-MM-DD_short-topic_NN.ext`, where YYYY-MM-DD is the date it was filmed (or uploaded, if you're not sure).
+
+- `CLIENT_2026-12-13_client-talk_01.mov` (this is IMG_9255)
+- `SOLO_2026-12-14_baby-girl-morning-ritual_01.mov`
+- `BROLL_2026-12-14_bgc-cafe-walk_03.mov`
+- `POD_2026-12-10_almost-honest-high-value-man.mp4`
+
+YouTube podcasts don't need uploading. Put the link in the Pipeline.
+
+**Rules for the people uploading:**
+1. Put the file in the right folder.
+2. Name it TYPE_date_topic_number. On a phone, the date and a few topic words are enough; the Studio fixes the rest.
+3. Never put a client's name in a file or folder name.
+4. Don't rename a file once a Job uses it.
+
+**Moved Dec 15** in **Kurt's personal Google Drive** (5 TB). On the PC: `S:\GDrive_Cache2027\My Drive\EDITOR   Coach Vee Content` (Google Drive for desktop streams it there). It must be shared (Editor) with Jef, Coach Vee and the Google account Claude's connectors use. The first copy in the connector account (id 16o66uL_h9HF6pDkrPKDq31rTAAPtI-9j) is retired.
+
+**On the PC:** Google Drive for desktop must mirror `Coach Vee Content` so the Studio reads the files as normal local files. Drive for desktop is running on this PC, but no drive letter showed up yet (setup step in `two-seat-studio.md`).
+
+## 6. Still to decide or check
+
+- Coach Vee's daily trial cap (check in the app).
+- Whether Supermetrics reports trial reels separately.
+- Who on the team posts the trials.
+- The Finisher B look until the inspo reels arrive (interim: `bold-modern`).
+- The 4 missing end cards: FFA, ABC, Matchmaking Consultation, Masterclass.
+- A house filler style like OUTPUT425 (editorial photos with thin serif words).
+- The exact fonts from Kurt's CTA. Titles use Bodoni Moda Bold + Pinyon Script until he names the real ones.

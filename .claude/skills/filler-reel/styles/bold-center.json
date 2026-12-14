@@ -1,0 +1,22 @@
+{
+  "_notes": "Big white condensed letters in the middle of a darkened video. Loud and scroll-stopping.",
+  "font": "Anton",
+  "size": 112,
+  "color": "#FFFFFF",
+  "uppercase": true,
+  "box": null,
+  "position": "middle",
+  "margin_v": 0,
+  "side_margin": 100,
+  "sub_font": "Lato Black",
+  "sub_size": 46,
+  "sub_color": "#FFE100",
+  "sub_gap": 30,
+  "outline": 0,
+  "shadow": 5,
+  "shadow_opacity": 0.55,
+  "darken": 0.38,
+  "zoom": 0.06,
+  "text_fade_in_ms": 250,
+  "audio": "original"
+}

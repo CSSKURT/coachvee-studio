@@ -1,0 +1,12 @@
+{
+  "_about": "One idea = one offer. Every version ends with that offer's end card, nothing else. A missing end card stops the render.",
+  "brand_kit": "S:/yt-shorts/brand-kit/endcards",
+  "offers": {
+    "strategic-consultation": {"name": "Strategic Consultation", "link": "www.matchmakingmanila.com/training", "endcard": "strategic-consultation.mp4"},
+    "baby-girl": {"name": "Baby Girl book (8-5 Lady Boss, After 5 Baby Girl)", "link": "www.matchmakingmanila.com/babygirl", "endcard": "baby-girl.mp4"},
+    "ffa": {"name": "FFA ebook / ebook + coaching", "link": "www.matchmakingmanila.com/ffa", "endcard": "ffa.mp4"},
+    "abc": {"name": "ABCs of Dating ebook", "link": "www.matchmakingmanila.com/checkout", "endcard": "abc.mp4"},
+    "matchmaking-consultation": {"name": "Matchmaking Consultation", "link": "www.matchmakingmanila.com/consult", "endcard": "matchmaking-consultation.mp4"},
+    "masterclass": {"name": "Masterclass", "link": "www.matchmakingmanila.com/masterclass", "endcard": "masterclass.mp4"}
+  }
+}

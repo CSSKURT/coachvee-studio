@@ -1,0 +1,265 @@
+"""Talking reel: story cut + polish in one go (Finisher A = styles/house.json).
+
+    PYTHONUTF8=1 S:/yt-shorts/venv/Scripts/python.exe make_reel.py <recipe.json> [--only A] [--no-retouch]
+
+Recipe = one idea. Each version has its own cuts (story order), title and style.
+Writes "<job> v<round><version>.mp4" + a contact sheet into the recipe's out_dir.
+Word timings come from words.py (run that first; recipe "words").
+"""
+import argparse, copy, difflib, json, os, re, subprocess, sys, time
+HERE = os.path.dirname(os.path.abspath(__file__))
+ENGINE = os.environ.get("YTS_ENGINE", "S:/yt-shorts")
+FONTS = os.environ.get("YTS_FONTS", os.path.join(ENGINE, "cache", "fonts"))
+MP = os.path.join(ENGINE, "cache", "mediapipe")
+
+ap = argparse.ArgumentParser()
+ap.add_argument("recipe"); ap.add_argument("--only"); ap.add_argument("--no-retouch", action="store_true")
+ap.add_argument("--keep", action="store_true", help="keep temp files")
+a = ap.parse_args()
+R = json.load(open(a.recipe, encoding="utf8"))
+OUT = R.get("out_dir") or os.path.dirname(os.path.abspath(a.recipe)); os.makedirs(OUT, exist_ok=True)
+TMP = os.path.join(OUT, "_work" + (f"_{a.only}" if a.only else "")); os.makedirs(TMP, exist_ok=True)  # one per finisher, so A and B can render at the same time
+WORDS = json.load(open(R["words"], encoding="utf8"))["words"]
+OFF = json.load(open(os.path.join(HERE, "offers.json"), encoding="utf8"))
+
+def run(cmd): subprocess.run(cmd, check=True)
+def fpath(p): return p.replace("\\", "/").replace(":", "\\:").replace("'", "\\'")
+def ass_color(h, alpha=0):
+    h = h.lstrip("#"); return f"&H{alpha:02X}{h[4:6]}{h[2:4]}{h[0:2]}&".upper()
+def probe(p):
+    o = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                        "-of", "json", p], capture_output=True, text=True).stdout
+    j = json.loads(o); s = j["streams"][0]; return s["width"], s["height"], float(j["format"]["duration"])
+def load_style(name, over):
+    st = json.load(open(os.path.join(HERE, "styles", name + ".json"), encoding="utf8"))
+    for k, v in (over or {}).items():
+        if isinstance(v, dict) and isinstance(st.get(k), dict): st[k].update(v)
+        else: st[k] = v
+    return st
+
+# ---------- offer (strict) ----------
+offer = R.get("offer")
+if offer not in OFF["offers"]: sys.exit(f"STOP: offer '{offer}' is not in offers.json. One idea = one offer.")
+ENDCARD = os.path.join(OFF["brand_kit"], OFF["offers"][offer]["endcard"])
+if not os.path.exists(ENDCARD):
+    sys.exit(f"STOP: no end card for '{offer}'. Put it at {ENDCARD} (from Drive: 4 BRAND KIT/End cards). Never swap in another offer's card.")
+
+SRC = R["source"]; SW, SH, SDUR = probe(SRC)
+
+# ---------- face position (for punch-ins) ----------
+def face_center():
+    if R.get("face"): return R["face"]
+    import numpy as np, mediapipe as mp
+    from mediapipe.tasks.python import vision, BaseOptions
+    det = vision.FaceDetector.create_from_options(vision.FaceDetectorOptions(
+        base_options=BaseOptions(model_asset_path=os.path.join(MP, "blaze_face_short_range.tflite"))))
+    xs, ys = [], []
+    for v in R["versions"].values():
+        for c in v["cuts"]:
+            t = (c["s"] + c["e"]) / 2; png = os.path.join(TMP, "face.png")
+            run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", str(t), "-i", SRC, "-frames:v", "1", png])
+            img = mp.Image.create_from_file(png); r = det.detect(img)
+            if r.detections:   # biggest face = the speaker in frame
+                b = max((d.bounding_box for d in r.detections), key=lambda b: b.width * b.height)
+                c["_face"] = [b.origin_x + b.width / 2, b.origin_y + b.height * 0.42]
+                xs.append(c["_face"][0]); ys.append(c["_face"][1])
+    if not xs: return [SW / 2, SH * 0.35]
+    return [float(np.median(xs)), float(np.median(ys))]
+
+# ---------- captions: align the editor's text to Whisper word times ----------
+norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())
+def cut_words(c):
+    return [w for w in WORDS if c["s"] - 0.05 <= (w[1] + w[2]) / 2 <= c["e"] + 0.05]
+def snap(c):
+    """Snap a cut to word edges so no word is chopped."""
+    ws = cut_words(c)
+    if not ws: return c["s"], c["e"]
+    s = max(c["s"] - 0.15, ws[0][1] - 0.08); e = min(c["e"] + 0.25, ws[-1][2] + 0.14)
+    return max(0, s), min(SDUR, e)
+def tokens(text):
+    """Split the editor's caption text; words between *stars* are key words."""
+    toks, key = [], False
+    for raw in text.split():
+        if raw.startswith("*"): key = True
+        toks.append([raw.replace("*", ""), key])
+        if re.sub(r"[.,?!:;\"']+$", "", raw).endswith("*"): key = False
+    return toks
+def timed_tokens(c, s0):
+    ws = cut_words(c); toks = tokens(c.get("text") or " ".join(w[0] for w in ws))
+    A = [norm(t[0]) for t in toks]; B = [norm(w[0]) for w in ws]
+    T = [None] * len(toks)
+    for blk in difflib.SequenceMatcher(None, A, B, autojunk=False).get_matching_blocks():
+        for i in range(blk.size): T[blk.a + i] = (ws[blk.b + i][1], ws[blk.b + i][2])
+    # fill gaps by interpolation
+    known = [i for i, t in enumerate(T) if t]
+    for i in range(len(T)):
+        if T[i]: continue
+        prv = max([k for k in known if k < i], default=None); nxt = min([k for k in known if k > i], default=None)
+        t0 = T[prv][1] if prv is not None else s0; t1 = T[nxt][0] if nxt is not None else c["e"]
+        n = (nxt if nxt is not None else len(T)) - (prv if prv is not None else -1)
+        k = i - (prv if prv is not None else -1); T[i] = (t0 + (t1 - t0) * (k - 1) / n, t0 + (t1 - t0) * k / n)
+    return [(t[0], t[1], T[i][0], T[i][1]) for i, t in enumerate(toks)]
+
+def chunks(tt, cap):
+    out, cur = [], []
+    for tok in tt:
+        cur.append(tok)
+        chars = len(" ".join(x[0] for x in cur))
+        if len(cur) >= cap["max_words"] or chars >= cap["max_chars"] or re.search(r"[.,?!]$", tok[0]):
+            out.append(cur); cur = []
+    if cur: out.append(cur)
+    return out
+
+def ass_header(st):
+    W, H = st["size"]; c = st["caption"]; t = st["title"]
+    return f"""[Script Info]
+ScriptType: v4.00+
+PlayResX: {W}
+PlayResY: {H}
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,{c['font']},{c['size']},{ass_color(c['color'])},&H000000FF,&H00000000,&H78000000,{-1 if c['bold'] else 0},0,0,0,100,100,0,0,1,{c['outline']},{c['shadow']},5,60,60,0,1
+Style: Title,{t['font']},{t['size']},{ass_color(t['color'])},&H000000FF,{ass_color('#000000', t['halo_alpha'])},&HFF000000,{-1 if t['bold'] else 0},0,0,0,{t['squeeze']},100,{t['spacing']},0,1,{t['halo']},0,8,40,40,0,1
+Style: Script,{t['line2_font']},{t['line2_size']},{ass_color(t['line2_color'])},&H000000FF,{ass_color('#000000', t['halo_alpha'])},&HFF000000,0,0,0,0,100,100,0,0,1,{t['halo']},0,8,40,40,0,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+"""
+def ts(x):
+    x = max(0, x); return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
+
+def build_ass(st, ver, timeline, total):
+    W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
+    key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
+           f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
+    for (cut, o0, s0) in timeline:
+        tt = timed_tokens(cut, s0)
+        ch = chunks(tt, c)
+        for i, grp in enumerate(ch):
+            a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
+            a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + 0.25)
+            txt = " ".join((key + w + "{\\r}") if k else w for (w, k, _, _) in grp)
+            ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2},{c['y']})}}{txt}")
+    ti = ver.get("title")
+    if ti and ti.get("line1"):
+        hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)
+        y = t["y"]; r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
+        lines = [x.strip().upper() for x in ti["line1"].split("\n") if x.strip()]
+        for j, ln in enumerate(lines):   # one event per line = tight, even stacking
+            yj = y + j * gap
+            ev.append(f"Dialogue: 2,{ts(0)},{ts(hold)},Title,,0,0,0,,{{\\move({W//2},{yj+r},{W//2},{yj},0,{fi})\\fad({fi},{fo}){blur}}}{ln}")
+        if ti.get("line2"):
+            y2 = y + len(lines) * gap - int(t["line2_size"] * t["line2_overlap"])
+            ev.append(f"Dialogue: 3,{ts(0.15)},{ts(hold)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}}}{ti['line2']}")
+    return ass_header(st) + "\n".join(ev) + "\n"
+
+# ---------- under-eye retouch (MediaPipe face landmarks) ----------
+L_LID = [133, 155, 154, 153, 145, 144, 163, 7, 33]; L_CHEEK = [226, 31, 228, 229, 230, 231, 232, 233]
+R_LID = [362, 382, 381, 380, 374, 373, 390, 249, 263]; R_CHEEK = [446, 261, 448, 449, 450, 451, 452, 453]
+def retouch(src, dst, st):
+    import cv2, numpy as np, mediapipe as mp
+    from mediapipe.tasks.python import vision, BaseOptions
+    lmk = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
+        base_options=BaseOptions(model_asset_path=os.path.join(MP, "face_landmarker.task")),
+        running_mode=vision.RunningMode.VIDEO, num_faces=1))
+    W, H = st["size"]; fps = st["fps"]; s = st["retouch"]["strength"]; lift = st["retouch"]["lift"]
+    cap = cv2.VideoCapture(src)
+    enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
+                            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", src, "-map", "0:v", "-map", "1:a",
+                            "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", dst],
+                           stdin=subprocess.PIPE)
+    i = 0; hits = 0
+    while True:
+        ok, f = cap.read()
+        if not ok: break
+        small = cv2.resize(f, (W // 2, H // 2))
+        res = lmk.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(small, cv2.COLOR_BGR2RGB)),
+                                   int(i * 1000 / fps))
+        if res.face_landmarks:
+            hits += 1; P = res.face_landmarks[0]
+            pt = lambda k: (P[k].x * W, P[k].y * H)
+            mask = np.zeros((H, W), np.float32)
+            for lid, cheek in ((L_LID, L_CHEEK), (R_LID, R_CHEEK)):
+                lid_pts = [pt(k) for k in lid]; ch_pts = [pt(k) for k in cheek]
+                # the band between the lower lid and the cheek line, pulled slightly off the lash line
+                cy = np.mean([p[1] for p in ch_pts]); band = [(x, y + (cy - y) * 0.25) for x, y in lid_pts]
+                poly = np.array(band + ch_pts[::-1], np.int32)
+                cv2.fillPoly(mask, [poly], 1.0)
+            fw = abs(pt(454)[0] - pt(234)[0]); k = int(fw * 0.05) | 1
+            mask = cv2.GaussianBlur(mask, (k * 2 + 1, k * 2 + 1), 0) * s
+            sm = cv2.bilateralFilter(f, 9, 40, 9).astype(np.float32) + lift
+            f = (f.astype(np.float32) * (1 - mask[..., None]) + sm * mask[..., None]).clip(0, 255).astype(np.uint8)
+        enc.stdin.write(f.tobytes()); i += 1
+    enc.stdin.close(); enc.wait(); cap.release()
+    return i, hits
+
+# ---------- render one version ----------
+def render(vk, ver):
+    t0 = time.time()
+    st = load_style(ver.get("style", "house"), ver.get("style_overrides"))
+    W, H = st["size"]; fps = st["fps"]
+    name = f"{R['job']} v{R.get('round', 1)}{vk}"
+    parts, timeline, o = [], [], 0.0
+    vf, af = [], []
+    for i, c in enumerate(ver["cuts"]):
+        s, e = snap(c); c["_s"], c["_e"] = s, e; dur = e - s
+        z = c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])])
+        fx, fy = c.get("face") or c.get("_face") or FACE   # per cut, so camera switches still frame the speaker
+        cw, chh = SW / z, SH / z
+        cx = min(max(fx - cw / 2, 0), SW - cw); cy = min(max(fy - chh * st["face_height"], 0), SH - chh)
+        vf.append(f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,crop={cw:.1f}:{chh:.1f}:{cx:.1f}:{cy:.1f},"
+                  f"scale={W}:{H}:flags=lanczos,setsar=1,fps={fps},{st['grade']},format=yuv420p[v{i}]")
+        voice = ""
+        if c.get("speaker") == "client":
+            cv = st["client_voice"]; voice = f",rubberband=pitch={cv['pitch']}:formant={cv['formant']}"
+        af.append(f"[0:a]atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo"
+                  f"{voice},afade=t=in:d=0.02,afade=t=out:st={max(0, dur-0.04):.3f}:d=0.04[a{i}]")
+        timeline.append((c, o, s)); o += dur
+    n = len(ver["cuts"])
+    graph = ";".join(vf + af) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
+    base = os.path.join(TMP, f"{vk}_base.mp4")
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", SRC, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
+         "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_s16le", base.replace(".mp4", ".mov")])
+    base = base.replace(".mp4", ".mov")
+    talk = o
+    if st["retouch"]["on"] and not a.no_retouch:
+        rt = os.path.join(TMP, f"{vk}_retouch.mov"); nf, hits = retouch(base, rt, st)
+        print(f"  retouch: face found in {hits}/{nf} frames"); base = rt
+    assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk))
+    # audio: talk + end card, cross-faded, then 2-pass loudness to the style target
+    fd = st["endcard_fade"]; mix = os.path.join(TMP, f"{vk}_mix.wav")
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-filter_complex",
+         "[0:a]aformat=sample_rates=48000:channel_layouts=stereo[x];[1:a]aformat=sample_rates=48000:channel_layouts=stereo[y];"
+         f"[x][y]acrossfade=d={fd}[m]", "-map", "[m]", mix])
+    meas = subprocess.run(["ffmpeg", "-hide_banner", "-i", mix, "-af", f"loudnorm=I={st['loudness']}:TP=-1.5:LRA=11:print_format=json",
+                           "-f", "null", "-"], capture_output=True, text=True).stderr
+    m = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
+    ln = (f"loudnorm=I={st['loudness']}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+    out = os.path.join(OUT, name + ".mp4")
+    vgraph = (f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];"
+              f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"
+              f"[t][c]xfade=transition=fade:duration={fd}:offset={talk - fd:.3f}[v];[2:a]{ln},aresample=48000[a]")
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", ENDCARD, "-i", mix, "-filter_complex", vgraph,
+         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
+    # contact sheet for QC
+    sheet = os.path.join(OUT, name + " sheet.jpg"); _, _, d = probe(out)
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", out, "-vf",
+         f"fps={12/d:.5f},scale=270:-2,tile=6x2", "-frames:v", "1", sheet])
+    print(f"{name}: {d:.1f}s ({talk:.1f}s talk + end card '{offer}') in {time.time()-t0:.0f}s -> {out}")
+    return out
+
+FACE = face_center(); print(f"face at {FACE[0]:.0f},{FACE[1]:.0f} in a {SW}x{SH} source")
+for vk, ver in R["versions"].items():
+    if a.only and vk != a.only: continue
+    render(vk, ver)
+if not a.keep:
+    for f in os.listdir(TMP):
+        try: os.remove(os.path.join(TMP, f))
+        except OSError: pass
+    try: os.rmdir(TMP)
+    except OSError: pass

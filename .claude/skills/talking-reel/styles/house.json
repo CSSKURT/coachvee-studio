@@ -1,0 +1,69 @@
+{
+  "_about": "Kurt's house style (Finisher A). Learned from OUTPUT417-446 and the Katana Lab chat, Dec 13 2026. Change looks here, nowhere else.",
+  "size": [
+    1080,
+    1920
+  ],
+  "fps": 30,
+  "zoom_pattern": [
+    1.0,
+    1.15
+  ],
+  "_zoom": "Punch-ins alternate cut by cut, centred on her face. 1.15 = 115%.",
+  "face_height": 0.36,
+  "_face_height": "Where her eyes sit, as a share of frame height from the top.",
+  "grade": "eq=brightness=0.03:contrast=1.05:saturation=1.08,colorbalance=rm=0.03:bm=-0.02",
+  "_grade": "'Fresh' grade measured from OUTPUT433 vs its raw: a bit brighter, warmer, +5% contrast, +8% saturation. No vignette.",
+  "retouch": {
+    "on": true,
+    "strength": 0.5,
+    "lift": 10
+  },
+  "_retouch": "Subtle under-eye smoothing that follows her face (MediaPipe). strength 0-1, lift = brightening.",
+  "caption": {
+    "font": "Inter",
+    "size": 60,
+    "bold": true,
+    "color": "#FFFFFF",
+    "key_font": "Playfair Display",
+    "key_italic": true,
+    "key_bold": true,
+    "key_size": 70,
+    "key_color": "#C81E2B",
+    "y": 1190,
+    "max_words": 3,
+    "max_chars": 20,
+    "shadow": 2,
+    "outline": 0
+  },
+  "_caption": "2-3 words at a time. Words the story editor marks with *stars* get the red italic serif.",
+  "title": {
+    "font": "Bodoni Title Bold",
+    "size": 122,
+    "bold": false,
+    "squeeze": 78,
+    "spacing": 0,
+    "color": "#F3E9DA",
+    "line_gap": 0.84,
+    "line2_font": "Pinyon Script",
+    "line2_size": 118,
+    "line2_color": "#F3E9DA",
+    "line2_overlap": 0.38,
+    "y": 235,
+    "fade": 0.7,
+    "rise": 28,
+    "fade_out": 0.3,
+    "hold": 4.5,
+    "halo": 6,
+    "halo_alpha": 176,
+    "halo_blur": 10
+  },
+  "_title": "Tall condensed serif caps (Bodoni Moda Bold, squeezed to 82%) + a script line tucked under it. Soft dark halo so it reads on light walls. Fades in and rises, holds, fades.",
+  "client_voice": {
+    "pitch": 0.84,
+    "formant": "shifted"
+  },
+  "_client_voice": "Cuts marked speaker=client always get this disguise (Kurt's rule, Dec 13).",
+  "loudness": -14,
+  "endcard_fade": 0.4
+}

@@ -1,0 +1,88 @@
+{
+  "job": "TEST-clienttalk",
+  "round": 1,
+  "type": "Coach-client talk",
+  "offer": "strategic-consultation",
+  "source": "S:/yt-shorts/refs/client-talk-IMG_9255/IMG_9255.mov",
+  "words": "S:/yt-shorts/refs/client-talk-IMG_9255/words.json",
+  "out_dir": "S:/yt-shorts/review/TEST-clienttalk",
+  "notes": "Test of Finisher A (house style) on IMG_9255. Compare with Kurt's OUTPUT433_FINAL from the same raw.",
+  "versions": {
+    "A": {
+      "style": "house",
+      "hook": "Open on her strongest line, then the client's example, then the why.",
+      "title": {
+        "line1": "He can't be your\nonly happiness",
+        "line2": "and he shouldn't be"
+      },
+      "cuts": [
+        {
+          "s": 17.55,
+          "e": 23.9,
+          "text": "It's not fair for your partner to make him or her the *source of your happiness.*"
+        },
+        {
+          "s": 147.95,
+          "e": 153.1,
+          "text": "That's why making your partner this only source puts a lot of *pressure* on them."
+        },
+        {
+          "s": 2.7,
+          "e": 9.3,
+          "speaker": "client",
+          "text": "So I can just call them, or maybe I can just go out for a *run* or something like that."
+        },
+        {
+          "s": 11.05,
+          "e": 11.95,
+          "text": "Very good."
+        },
+        {
+          "s": 13.9,
+          "e": 16.7,
+          "text": "It takes a *village* to make a person happy."
+        },
+        {
+          "s": 24.65,
+          "e": 37.95,
+          "text": "That's why when women say, \"Oh, Coach Vee, he doesn't love me because he doesn't go out on *romantic movies* with me,\" then maybe romantic movies is not an activity for you and your partner. Maybe you do that with your *girlfriend.*"
+        },
+        {
+          "s": 123.1,
+          "e": 129.4,
+          "text": "When the love life is not going well, you're not going to be *depressed,* because you have another source of happiness."
+        }
+      ]
+    },
+    "B": {
+      "style": "bold-modern",
+      "hook": "Open on the quote women say, shorter and faster (about 25 s).",
+      "title": {
+        "line1": "He doesn't love me?",
+        "line2": "Coach Vee's answer"
+      },
+      "cuts": [
+        {
+          "s": 25.55,
+          "e": 32.95,
+          "text": "When women say, \"Oh, Coach Vee, he doesn't love me because he doesn't go out on *romantic movies* with me,\""
+        },
+        {
+          "s": 33.05,
+          "e": 37.95,
+          "text": "maybe romantic movies is not an activity for you and your partner. Maybe you do that with your *girlfriend.*"
+        },
+        {
+          "s": 17.55,
+          "e": 23.9,
+          "text": "It's not fair for your partner to make him or her the *source of your happiness.*"
+        },
+        {
+          "s": 149.32,
+          "e": 153.1,
+          "text": "Making your partner this only source puts a lot of *pressure* on them."
+        }
+      ]
+    }
+  }
+}

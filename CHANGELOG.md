@@ -1,0 +1,20 @@
+# Changelog
+
+One line per change to how the system works: date, what changed, why, who asked. Newest first.
+Routine job files (recipes, renders) don't go here.
+
+- 2026-12-15: This folder is now a git save-point history (first save point "Starting point from the first Claude chat"), so any later change can be undone. Asked by Kurt.
+- 2026-12-13: Added the filler-reel template (`.claude/skills/filler-reel`) with 3 starter styles: clean-box, bold-center, soft-premium. Not yet approved by Kurt. Asked by Kurt.
+- 2026-12-13: Created the Pipeline Sheet "Coach Vee Content Pipeline" and the two-seat setup (Studio on the PC, Strategist on Jef's phone). Asked by Kurt.
+- 2026-12-13: Created this project from the first Claude chat (Dec 10 to 13 work). Asked by Kurt.
+- 2026-12-13: Added knowledge/editing-team-plan.md (draft of the Studio editing team, house style, Drive repository naming). Asked by Kurt.
+- 2026-12-13: New talking-reel skill (story cut + house finish: title, red key-word captions, grade, under-eye retouch, punch-ins, client voice disguise, offer end card). Finisher A = styles/house.json, Finisher B = styles/bold-modern.json. Tested on IMG_9255 vs Kurt's OUTPUT433. Asked by Kurt.
+- 2026-12-13: Pipeline Sheet: Client talk type, virality columns X-AB, Trial Results tab, statuses Trial posted / Shared to followers, Lists = 3 ideas x 2 versions. Drive repository "Coach Vee Content" with READ ME FIRST and 2 end cards. Asked by Kurt.
+- 2026-12-13: Prompt 8 (Studio editing team), Strategist instructions (scores, offer map, A/T/C), CLAUDE.md, two-seat-studio.md, engine-and-qc.md, START HERE, SETUP GUIDE, JEF GUIDE updated for the 6-trial-reels-a-day plan. Asked by Kurt.
+- 2026-12-13: Studio editing team built as Claude Code subagents (.claude/agents: story-editor, finisher, qc-checker, results-analyst); Prompt 8 = the Studio shift (1 PM-12 AM, 15-min checks, 9 PM summary, closing note); Start Studio.cmd starts the shift; make_reel renders A and B in parallel; filler reels end on the offer card. Dry run DRY-0001: story editor passed, its gaps fixed in story-editor.md. Asked by Kurt.
+- 2026-12-13: Dry run DRY-0001 finished (story editor, 2 finishers in parallel, QC caught B's title on her forehead, finisher fixed it). Agent instructions tightened from what each agent reported (QC levels PASS/WARN/FAIL, title checked every 0.5 s, who-fixes-what, Whisper false hits, finisher look-fix rules). Render work folders now removed. Asked by Kurt.
+- 2026-12-13: Added Prompt 9 (bring the engine's claim scoring, risk flags and clip selection into the new team; footage scout; score-vs-results check). To be built on the new account after setup Part D. Asked by Kurt.
+- 2026-12-15: SETUP GUIDE: added 'Trial first' (both seats on one account, no Telegram) so Kurt can watch the data flow before setting up two accounts. Asked by Kurt.
+- 2026-12-15: SETUP GUIDE trial section now lists exactly which Project and chats to create on the one-account trial (Strategist project + chats, Studio session, Builder session). Asked by Kurt.
+- 2026-12-15: Coach Vee Content moved to Kurt's personal 5 TB Drive (S:\GDrive_Cache2027\My Drive\EDITOR   Coach Vee Content), with folders, end cards and READ ME FIRST. Old copy in the connector account retired. Asked by Kurt.
+- 2026-12-15: Drive folder renamed to "EDITOR | Coach Vee Content" (on the PC: S:\GDrive_Cache2027\My Drive\EDITOR   Coach Vee Content, the | becomes a space). Asked by Kurt.
