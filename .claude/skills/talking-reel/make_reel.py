@@ -77,12 +77,14 @@ def face_center():
 norm = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())
 def cut_words(c):
     return [w for w in WORDS if c["s"] - 0.05 <= (w[1] + w[2]) / 2 <= c["e"] + 0.05]
-def snap(c):
-    """Snap a cut to word edges so no word is chopped."""
+def snap(c, breath=0.35):
+    """Snap a cut to word edges so no word is chopped, and let the last word breathe (up to the next spoken word)."""
     ws = cut_words(c)
     if not ws: return c["s"], c["e"]
-    s = max(c["s"] - 0.15, ws[0][1] - 0.08); e = min(c["e"] + 0.25, ws[-1][2] + 0.14)
-    return max(0, s), min(SDUR, e)
+    prv = [w for w in WORDS if w[2] <= ws[0][1] - 0.01]; nxt = [w for w in WORDS if w[1] >= ws[-1][2] + 0.01]
+    s = max(ws[0][1] - 0.12, (prv[-1][2] + 0.03) if prv else 0)
+    e = min(ws[-1][2] + breath, (nxt[0][1] - 0.04) if nxt else SDUR)
+    return max(0, s), min(SDUR, max(e, ws[-1][2] + 0.1))
 def tokens(text):
     """Split the editor's caption text; words between *stars* are key words."""
     toks, key = [], False
@@ -143,8 +145,12 @@ def sentence_chunks(tt, max_chars=44):
     return out
 
 def two_lines(words, limit=24):
-    """Break a caption into 2 balanced lines when it is too long for one."""
+    """Break a caption into 2 lines when it is too long for one. Key words stay together on one line (the big red line)."""
     if len(" ".join(w for w, _ in words)) <= limit or len(words) < 3: return None
+    ks = [i for i, (_, k) in enumerate(words) if k]
+    if ks:
+        for at in (ks[0], ks[-1] + 1):
+            if 0 < at < len(words) and all(len(" ".join(w for w, _ in part)) <= 30 for part in (words[:at], words[at:])): return at
     best, at = 1e9, 1
     for i in range(1, len(words)):
         d = abs(len(" ".join(w for w, _ in words[:i])) - len(" ".join(w for w, _ in words[i:])))
@@ -172,7 +178,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def ts(x):
     x = max(0, x); return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
 
-def build_ass(st, ver, timeline, total, part="all", hold_last=0.0):
+def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None):
     W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
     key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
            f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
@@ -180,6 +186,8 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0):
     sb = c.get("shadow_blur", 0); sa = c.get("shadow_alpha", "A0"); ox, oy = c.get("shadow_offset", [0, 3])
     shstyle = f"\\shad0\\bord0\\c&H000000&\\1a&H{sa}&\\blur{sb}"
     tl = timeline if part != "title" else []
+    sl = c.get("slide", [14, 140, 80])   # px up, ms in, ms out: fast, subtle slide-fade-up
+    mv = lambda x, y: f"\\move({x},{y + sl[0]},{x},{y},0,{sl[1]})\\fad({sl[1]},{sl[2]})"
     for ci, (cut, o0, s0) in enumerate(tl):
         en = bool(cut.get("en"))
         tt = timed_en(cut, s0) if en else timed_tokens(cut, s0)
@@ -188,6 +196,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0):
             a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
             a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + (0.8 if en else 0.25))
             if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
+            a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut
             if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
             words = [(w, k) for (w, k, _, _) in grp]; br = two_lines(words) if en else None
             def line(kpre, kpost):
@@ -195,22 +204,31 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0):
             txt = line(key, "{\\r}")
             if sb:   # soft shadow = a blurred dark copy underneath (every reset re-applies the shadow look, or words turn into white ghosts)
                 sh = line(keysh, "{\\r" + shstyle + "}")
-                ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2+ox},{c['y']+oy}){shstyle}}}{sh}")
+                ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{{mv(W//2+ox, c['y']+oy)}{shstyle}}}{sh}")
                 txt = "{\\shad0}" + txt.replace("{\\r}", "{\\r\\shad0}")
-            ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\pos({W//2},{c['y']})}}{txt}")
+            ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{{mv(W//2, c['y'])}}}{txt}")
     ti = ver.get("title")
     if ti and ti.get("line1") and part != "captions":
         hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)
         y = t["y"]; r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
         lines = [x.strip().upper() for x in ti["line1"].split("\n") if x.strip()]
-        fs1 = fit_size(lines, os.path.join(FONTS, t.get("font_file", "")), t["size"], t["squeeze"], W, t.get("fit_share", 0.84), t["spacing"]) if t.get("font_file") else t["size"]
+        fit = lambda ls: fit_size(ls, os.path.join(FONTS, t.get("font_file", "")), t["size"], t["squeeze"], W, t.get("fit_share", 0.84), t["spacing"]) if t.get("font_file") else t["size"]
+        fs1 = fit(lines)
+        if head_top:   # the caps must be readable in the first 3 s: keep them above her head
+            if (len(lines) - 1) * fs1 * t["line_gap"] + fs1 * 0.82 > head_top + 10 - y: y = min(y, 80)   # tight space: go higher first
+            room = head_top + 10 - y; need = lambda ls, f: (len(ls) - 1) * f * t["line_gap"] + f * 0.82
+            if need(lines, fs1) > room and len(lines) > 1 and need([" ".join(lines)], fit([" ".join(lines)])) <= room:
+                lines = [" ".join(lines)]; fs1 = fit(lines)
+            while need(lines, fs1) > room and fs1 > 96: fs1 -= 4
+            if need(lines, fs1) > room: y = max(70, int(head_top + 10 - need(lines, fs1)))
         gap = int(fs1 * t["line_gap"])
         for j, ln in enumerate(lines):   # one event per line = tight, even stacking
             yj = y + j * gap
             ev.append(f"Dialogue: 2,{ts(0)},{ts(hold)},Title,,0,0,0,,{{\\move({W//2},{yj+r},{W//2},{yj},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs1}}}{ln}")
         if ti.get("line2"):
             fs2 = fit_size([ti["line2"]], os.path.join(FONTS, t.get("line2_file", "")), t["line2_size"], 100, W, t.get("line2_fit_share", 0.8)) if t.get("line2_file") else t["line2_size"]
-            y2 = y + len(lines) * gap - int(fs2 * t["line2_overlap"])
+            fs2 = max(min(fs2, int(fs1 * t.get("line2_max_ratio", 0.85))), t.get("line2_min", 84))   # script stays the smaller, second voice
+            y2 = y + (len(lines) - 1) * gap + int(fs1 * 0.82) - int(fs2 * t["line2_overlap"])
             al = f"\\1a&H{t.get('line2_alpha', 0):02X}&"
             ev.append(f"Dialogue: 3,{ts(0.15)},{ts(hold)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs2}{al}}}{ti['line2']}")
     return ass_header(st) + "\n".join(ev) + "\n"
@@ -269,7 +287,7 @@ def person_matte(src, dst, secs, st):
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray",
                             "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264", "-crf", "10", "-pix_fmt", "yuv420p", dst],
                            stdin=subprocess.PIPE)
-    prev = None; i = 0; n = int(secs * fps) + 1
+    prev = None; i = 0; n = int(secs * fps) + 1; top = H
     while i < n:
         ok, f = cap.read()
         if not ok: break
@@ -280,9 +298,13 @@ def person_matte(src, dst, secs, st):
         if grow: m = cv2.dilate(m, np.ones((grow * 2 + 1, grow * 2 + 1), np.uint8))
         m = cv2.GaussianBlur(m, (feather * 2 + 1, feather * 2 + 1), 0)
         prev = m if prev is None else ema * prev + (1 - ema) * m
-        enc.stdin.write((np.clip((prev - 0.15) / 0.7, 0, 1) * 255).astype(np.uint8).tobytes()); i += 1
+        out = np.clip((prev - 0.15) / 0.7, 0, 1)
+        if i < 3 * fps:   # highest point of her head in the first 3 s (title must clear it)
+            rows = np.where((out[:, W // 6: W * 5 // 6] > 0.5).mean(axis=1) > 0.04)[0]
+            if len(rows): top = min(top, int(rows[0]))
+        enc.stdin.write((out * 255).astype(np.uint8).tobytes()); i += 1
     enc.stdin.close(); enc.wait(); cap.release()
-    return i
+    return i, top
 
 # ---------- music bed ----------
 def music_file(name):
@@ -302,7 +324,7 @@ def render(vk, ver):
     parts, timeline, o = [], [], 0.0
     vf, af = [], []
     for i, c in enumerate(ver["cuts"]):
-        s, e = snap(c); c["_s"], c["_e"] = s, e; dur = e - s
+        s, e = snap(c, st.get("breath", 0.35)); c["_s"], c["_e"] = s, e; dur = e - s
         z = c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])])
         fx, fy = c.get("face") or c.get("_face") or FACE   # per cut, so camera switches still frame the speaker
         cw, chh = SW / z, SH / z
@@ -335,10 +357,10 @@ def render(vk, ver):
     behind = bool(st["title"].get("behind_head")) and bool((ver.get("title") or {}).get("line1"))
     assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions" if behind else "all", hold_last=tail))
     if behind:
-        tassf = os.path.join(TMP, f"{vk}_title.ass"); open(tassf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "title"))
         tlife = (ver.get("title") or {}).get("hold", st["title"]["hold"]) + 0.2
-        matte = os.path.join(TMP, f"{vk}_matte.mp4"); nm = person_matte(base, matte, tlife, st)
-        print(f"  title behind head: matte for {nm} frames")
+        matte = os.path.join(TMP, f"{vk}_matte.mp4"); nm, htop = person_matte(base, matte, tlife, st)
+        tassf = os.path.join(TMP, f"{vk}_title.ass"); open(tassf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "title", head_top=htop))
+        print(f"  title behind head: matte for {nm} frames, head top at y={htop}")
     mus = ver.get("music") or R.get("music") or {}
     mfile = music_file(mus.get("file"))
     # audio: talk + end card, cross-faded, then 2-pass loudness to the style target

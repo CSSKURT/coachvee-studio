@@ -28,7 +28,7 @@
     "key_font": "Playfair Key Italic",
     "key_italic": false,
     "key_bold": false,
-    "key_size": 92,
+    "key_size": 86,
     "key_color": "#D9262E",
     "y": 1150,
     "max_words": 4,
@@ -40,6 +40,11 @@
     "shadow_offset": [
       0,
       3
+    ],
+    "slide": [
+      14,
+      140,
+      80
     ]
   },
   "_caption": "Kurt's caption look (his steak / high-value / changing-people's-lives edits): short phrases on one line, white Montserrat Bold, key words (marked *like this*) in a bigger red heavy italic Didone (Playfair at 800 weight). Soft blurred shadow, no outline. English: if a cut has 'en', the captions show that translation instead of the spoken words.",
@@ -54,7 +59,7 @@
     "line2_font": "Pinyon Script",
     "line2_size": 200,
     "line2_color": "#F6EEE2",
-    "line2_overlap": 0.52,
+    "line2_overlap": 0.3,
     "y": 150,
     "fade": 0.7,
     "rise": 28,
@@ -71,8 +76,9 @@
     "font_file": "BodoniModa-BlackDisplay.ttf",
     "fit_share": 0.84,
     "line2_alpha": 40,
-    "line2_fit_share": 0.8,
-    "line2_file": "PinyonScript-Regular.ttf"
+    "line2_fit_share": 0.62,
+    "line2_file": "PinyonScript-Regular.ttf",
+    "line2_max_ratio": 0.85
   },
   "_title": "Kurt's title look (his 'Her first-date rule: white tablecloth only' edit): line 1 tall condensed serif caps (Bodoni Moda at its heaviest, high-contrast display cut (BodoniModa-BlackDisplay.ttf), squeezed to 80%), line 2 script (Pinyon Script) tucked over its bottom. Cream with a soft dark halo. Sits BEHIND her head: her hair and face are cut out with MediaPipe and laid back on top (behind_head). Fades in and rises, holds 6 s, fades.",
   "client_voice": {
@@ -84,5 +90,6 @@
   "endcard_fade": 0.4,
   "heart_speed": 0.75,
   "heart_cover_after": 0.3,
-  "_hearts": "End card = the offer's green-screen heart transition, keyed over the end of the reel. Hearts run at heart_speed (0.75 = 25% faster). They fully cover heart_cover_after seconds after her last word, and the last caption stays on until then, so her last line is never cut off."
+  "_hearts": "End card = the offer's green-screen heart transition, keyed over the end of the reel. Hearts run at heart_speed (0.75 = 25% faster). They fully cover heart_cover_after seconds after her last word, and the last caption stays on until then, so her last line is never cut off.",
+  "breath": 0.35
 }
