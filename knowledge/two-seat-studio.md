@@ -146,4 +146,5 @@ Build them one at a time, as the vision says.
 - Plugin installed at local scope (this folder only). Needs Bun (`C:\Users\User\.bun\bin`).
 - Kurt is paired; DMs are allowlist-only. The group "Coach Vee Edit Room" is added, and the bot answers there only when @mentioned.
 - To add Jef: `/telegram:access policy pairing`, Jef DMs the bot "hi", `/telegram:access pair <code>`, then `/telegram:access policy allowlist`.
+- **Group privacy is OFF** in @BotFather (/setprivacy → Disable), or the bot never sees group messages. After changing it, remove and re-add the bot to the group. The Studio still only acts on @mentions/replies, and only from people in the group's allowFrom (Kurt now; add Jef's ID).
 - Quirk: on first start the plugin may show ✗ in `/mcp`. Choose Reconnect. Changes made with `/telegram:access` need a restart of the Studio to take effect in the group.
