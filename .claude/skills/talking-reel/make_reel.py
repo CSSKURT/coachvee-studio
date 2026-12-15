@@ -199,14 +199,17 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
             a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut
             if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
             words = [(w, k) for (w, k, _, _) in grp]; br = two_lines(words) if en else None
-            def line(kpre, kpost):
-                return " ".join(("\\N" if (br and j == br) else "") + ((kpre + w + kpost) if k else w) for j, (w, k) in enumerate(words)).replace(" \\N", "\\N")
-            txt = line(key, "{\\r}")
-            if sb:   # soft shadow = a blurred dark copy underneath (every reset re-applies the shadow look, or words turn into white ghosts)
-                sh = line(keysh, "{\\r" + shstyle + "}")
-                ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{{mv(W//2+ox, c['y']+oy)}{shstyle}}}{sh}")
-                txt = "{\\shad0}" + txt.replace("{\\r}", "{\\r\\shad0}")
-            ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{{mv(W//2, c['y'])}}}{txt}")
+            # each line is its own event, anchored on its baseline (\\an2): tight, even leading whatever the fonts
+            rows = [words[:br], words[br:]] if br else [words]
+            lead = int(c["size"] * c.get("leading", 1.08)); base_y = c["y"] + int(c["size"] * 0.45)
+            for j, rw in enumerate(rows):
+                yj = base_y - (len(rows) - 1 - j) * lead
+                txt = " ".join((key + w + "{\\r}") if k else w for (w, k) in rw)
+                if sb:   # soft shadow = a blurred dark copy underneath (every reset re-applies the shadow look)
+                    sh = " ".join((keysh + w + "{\\r" + shstyle + "}") if k else w for (w, k) in rw)
+                    ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\an2{mv(W//2+ox, yj+oy)}{shstyle}}}{sh}")
+                    txt = "{\\shad0}" + txt.replace("{\\r}", "{\\r\\shad0}")
+                ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\an2{mv(W//2, yj)}}}{txt}")
     ti = ver.get("title")
     if ti and ti.get("line1") and part != "captions":
         hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)

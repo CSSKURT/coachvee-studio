@@ -23,3 +23,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-15: Fonts rebuilt from Kurt's 3 edits (tall condensed Bodoni title auto-sized, Pinyon script, Montserrat captions + red heavy italic key words); English subtitles per cut ('en', checked by QC); reel music carries under the end card louder. Asked by Kurt.
 - 2026-12-15: Heart green-screen outro keyed over the reel end (faster hearts, last line readable); English captions as whole sentences; caption ghost-shadow bug fixed; title capped at Kurt's chosen size. Green-screen outros copied to brand-kit and Drive End cards. Asked by Kurt.
 - 2026-12-15: Cuts breathe (0.35 s), caption overlaps fixed + slide-fade-up, key words grouped on one caption line, title auto-fits above her head. Asked by Kurt (J0002 round 2 notes).
+- 2026-12-15: Caption lines placed one by one on their baselines with tight even leading (1.08x), red key words 80. Asked by Kurt.
