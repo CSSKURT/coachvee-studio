@@ -140,3 +140,10 @@ Build them one at a time, as the vision says.
 - The old sheet it replaces (keep it for history): "Content Pipeline Sheet", id `1OH4CRe0Rjoitk77eQwdSrmE6b-iH-O8GVcPceMq_-4o`
 - Claude Code channels: https://code.claude.com/docs/en/channels
 - Remote Control: https://code.claude.com/docs/en/remote-control
+
+## Telegram: live setup (Dec 15, 2026)
+- Bot: @coachvee_studio_bot. Its token lives only in `~/.claude/channels/telegram/.env` on the PC (never in chat, docs or screenshots; if it leaks, /revoke in @BotFather).
+- Plugin installed at local scope (this folder only). Needs Bun (`C:\Users\User\.bun\bin`).
+- Kurt is paired; DMs are allowlist-only. The group "Coach Vee Edit Room" is added, and the bot answers there only when @mentioned.
+- To add Jef: `/telegram:access policy pairing`, Jef DMs the bot "hi", `/telegram:access pair <code>`, then `/telegram:access policy allowlist`.
+- Quirk: on first start the plugin may show ✗ in `/mcp`. Choose Reconnect. Changes made with `/telegram:access` need a restart of the Studio to take effect in the group.

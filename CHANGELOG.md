@@ -25,3 +25,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-15: Cuts breathe (0.35 s), caption overlaps fixed + slide-fade-up, key words grouped on one caption line, title auto-fits above her head. Asked by Kurt (J0002 round 2 notes).
 - 2026-12-15: Caption lines placed one by one on their baselines with tight even leading (1.08x), red key words 80. Asked by Kurt.
 - 2026-12-15: J0002 v2A + v2B approved by Kurt; Kurt's quality bar recorded in editing-team-plan.md.
+- 2026-12-15: Telegram connected (bot @coachvee_studio_bot, Kurt paired, Edit Room group added). Jef to pair later. Asked by Kurt.
