@@ -61,7 +61,40 @@ You need **1 claude.ai Project** and **2 Code sessions**. Nothing else.
 
 **It worked if** you can follow one idea from the Strategist's row to READY TO POST by looking only at the Sheet and the Drive folders. Then add Telegram (Part B) on this account, and later repeat Parts A–D on the two real seats.
 
-**What changes when you move to two accounts:**
+**Status on the trial account (Dec 15, 2026):** T1–T6 done (J0002 approved after 3 rounds), Telegram live (Part B done on this account: bot @coachvee_studio_bot, Kurt paired, group working). Left: Jef pairs, Prompt 9, a few real days.
+
+### Moving to the two new accounts: checklist (updated Dec 15)
+
+Same PC, same Windows user, so **almost everything carries over by itself**. What stays vs. what you redo:
+
+**Stays (nothing to do)**
+- This kit folder with every change (git save points, CHANGELOG): house style, talking-reel skill, title behind head, English captions, music, hearts outro, Kurt's quality bar (`knowledge/editing-team-plan.md`), agents.
+- On `S:`: the engine, fonts (`S:\yt-shorts\cache\fonts`: Bodoni Moda Black Display, Playfair Key Italic, Montserrat, Pinyon Script), the MediaPipe model (`S:\yt-shorts\cache\mediapipe`), end cards incl. the green-screen ones (`*-gs.mp4`), job folders.
+- Drive "EDITOR | Coach Vee Content" (Music, End cards, INSPO REELS), the Pipeline Sheet (with the 2 TEST rows in Trial Results; delete before real results).
+- Node 26, Bun, the Claude Code command-line tool, the Telegram plugin (installed for this folder), the bot token and access list (in `C:\Users\User\.claude\channels\telegram`), the bot's group-privacy setting.
+
+**Redo on Seat 1 (the PC, ~20 min)**
+1. Desktop app: sign out, sign in with Seat 1. Connect Google Drive, Sheets, Docs (and Supermetrics if paid) under Settings → Connectors.
+2. Share with Seat 1's Google/Claude identity if it differs: the Pipeline Sheet and the Drive folder (Editor).
+3. Terminal: in a **Command Prompt**, `cd /d "<this folder>"`, then `claude`, then `/logout` and `/login` with Seat 1.
+4. **Team Owner switch:** claude.ai → Organization settings → Claude Code → **Channels: on** (Team plans need this; the Pro trial account did not).
+5. Start with `Start Studio.cmd`. Type `/mcp`: if telegram shows ✗, select it → Reconnect. Send the bot "hi" in a DM and "@coachvee_studio_bot hi" in the group; both should answer.
+6. New Code session on this folder named **Studio**, paste **Prompt 0** (it re-reads everything and runs the speed test).
+
+**Redo on Seat 2 (Jef's phone, ~15 min)**: recreate the Strategist project (instructions + 5 knowledge files, see above), turn on Drive and Sheets.
+
+**Jef in Telegram (5 min)**: `/telegram:access policy pairing` → Jef DMs the bot → `/telegram:access pair <code>` → `/telegram:access policy allowlist`. Then add his ID to the group: `/telegram:access group add -5491091207 --allow 6208549902,<Jef's ID>`.
+
+**Lessons from tonight (so they don't repeat)**
+- Never screenshot or paste the bot token. If it leaks, `/revoke` in @BotFather.
+- Bot usernames are global: pick a specific one.
+- Command Prompt doesn't accept `;` between commands: one per line, and `cd /d`.
+- Install the plugin at **local scope** (this folder only).
+- The bot only sees group messages with **group privacy off** (@BotFather → /setprivacy → Disable, then remove and re-add the bot).
+- Keep browser tools off in the Studio terminal ("No, keep browser tools off").
+- An open menu (`/mcp`) in the terminal holds incoming messages: press Esc.
+
+**What changes when you move to two accounts (summary):**
 - Seat 1 signs in to the desktop app and connects its connectors; the **Studio** session is started again there with Prompt 0.
 - The **Strategist** project is recreated in Seat 2 (or shared with it), with the same instructions and files.
 - Telegram is paired to the Studio on Seat 1, and the trial-mode line is no longer needed.
@@ -108,9 +141,11 @@ This is what lets the PC send you videos and read your replies on your phone.
 3. **Make the bot:** in Telegram, open **@BotFather**, send `/newbot`, and give it a name (e.g. "Coach Vee Studio"). It gives you a **token**: treat it like a password and don't post it anywhere.
 4. **Connect the bot.** Double-click **`Start Studio.cmd`** in this folder. A window opens with Claude in it (sign in with Seat 1 if asked). Type these, one at a time:
    - `/plugin install telegram@claude-plugins-official`
-   - `/telegram:configure` (paste the token when asked)
+   - `/telegram:configure` (paste the token when asked; never screenshot it)
+   - Choose **local scope** when the install asks, and **No** to browser tools.
 
    Then close the window and double-click **`Start Studio.cmd`** again, so it starts with the chat switched on.
+4b. **Group privacy off:** @BotFather → `/setprivacy` → your bot → **Disable** (otherwise it never sees group messages).
 5. **Pair your phone:** in Telegram, send the bot any message. It replies with a code. In the Studio window, type `/telegram:access pair <code>`. Jef does the same from his phone.
 6. **Make the group:** create a Telegram group "**Coach Vee Edit Room**" with you, Jef and the bot. In the Studio window, say: *"Add the Coach Vee Edit Room group to Telegram access, allowing only Kurt and Jef."* Claude runs the command for you.
 7. **Phone control (optional):** type `/remote-control` in the Studio window and scan the QR code with the Claude app on your phone. Now you can also talk to the Studio from your phone, not just in Telegram.

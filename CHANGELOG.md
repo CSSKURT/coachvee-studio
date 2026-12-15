@@ -27,3 +27,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-15: J0002 v2A + v2B approved by Kurt; Kurt's quality bar recorded in editing-team-plan.md.
 - 2026-12-15: Telegram connected (bot @coachvee_studio_bot, Kurt paired, Edit Room group added). Jef to pair later. Asked by Kurt.
 - 2026-12-15: Telegram group fixed (bot group privacy off, re-added); group limited to Kurt until Jef pairs.
+- 2026-12-15: SETUP GUIDE: migration checklist for the two new accounts + tonight's Telegram lessons. Asked by Kurt.
