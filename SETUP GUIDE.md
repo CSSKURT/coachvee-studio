@@ -31,7 +31,7 @@ You need **1 claude.ai Project** and **2 Code sessions**. Nothing else.
 
 **1. The Strategist project (about 10 min)**
 - **Project instructions:** paste the whole block under "Strategist project instructions" in `PROMPTS.md`.
-- **Project knowledge** (upload these 5 files): `knowledge/vision-pillars.md`, `knowledge/coach-vee-brand.md`, `knowledge/trend-tools.md`, `knowledge/editing-team-plan.md`, `JEF GUIDE.md`.
+- **Project knowledge** (upload these 6 files): `knowledge/vision-pillars.md`, `knowledge/coach-vee-brand.md`, `knowledge/trend-tools.md`, `knowledge/editing-team-plan.md`, `knowledge/learning-design.md`, `JEF GUIDE.md`. Never upload transcripts here.
 - **Connectors:** in a chat inside the project, open the tools menu and turn on **Google Drive** and **Google Sheets** (they're already connected to this account).
 - **Chats inside the project** (start a new chat for each, so each stays short):
   - **"Plan: <date>"**, one per day: the 3 ideas, approvals, hook changes. This is the chat Jef would use every day.
@@ -81,7 +81,7 @@ Same PC, same Windows user, so **almost everything carries over by itself**. Wha
 5. Start with `Start Studio.cmd`. Type `/mcp`: if telegram shows ✗, select it → Reconnect. Send the bot "hi" in a DM and "@coachvee_studio_bot hi" in the group; both should answer.
 6. New Code session on this folder named **Studio**, paste **Prompt 0** (it re-reads everything and runs the speed test).
 
-**Redo on Seat 2 (Jef's phone, ~15 min)**: recreate the Strategist project (instructions + 5 knowledge files, see above), turn on Drive and Sheets.
+**Redo on Seat 2 (Jef's phone, ~15 min)**: recreate the Strategist project (instructions + 6 knowledge files, see above), turn on Drive and Sheets.
 
 **Jef in Telegram (5 min)**: `/telegram:access policy pairing` → Jef DMs the bot → `/telegram:access pair <code>` → `/telegram:access policy allowlist`. Then add his ID to the group: `/telegram:access group add -5491091207 --allow 6208549902,<Jef's ID>`.
 
@@ -168,7 +168,7 @@ This is what lets the PC send you videos and read your replies on your phone.
 1. Share the Google Sheet **Coach Vee Content Pipeline** with Jef's Google account as an **editor**.
 2. In claude.ai (signed in as Seat 1), create a **Project** called **Coach Vee Strategist**.
 3. Paste the **Strategist project instructions** from `PROMPTS.md` into the project's instructions.
-4. Upload these files to the project's knowledge: `knowledge/vision-pillars.md`, `knowledge/coach-vee-brand.md`, `knowledge/trend-tools.md`, `knowledge/editing-team-plan.md`, `JEF GUIDE.md`.
+4. Upload these files to the project's knowledge: `knowledge/vision-pillars.md`, `knowledge/coach-vee-brand.md`, `knowledge/trend-tools.md`, `knowledge/editing-team-plan.md`, `knowledge/learning-design.md`, `JEF GUIDE.md`. Never upload transcripts here.
 5. Share the project with Jef's seat, with edit access.
 
 **Jef, on his phone:**
@@ -229,3 +229,8 @@ Carousels and trend reels get built after these, one at a time.
 | Instagram says trial limit reached | More trials than her account allows that day | Post the rest normally, and lower "Trial reels per day" in Lists |
 | "Usage limit reached" | That seat used its limit for now | Wait for the reset; note which seat and when (it tells us whether two seats are enough) |
 | You want to undo a change | | Tell the Studio: "undo the change to <thing>". Every change is saved |
+
+---
+
+## Moving the learning design (Dec 15) to the new accounts
+Nothing extra: `knowledge/learning-design.md`, the librarian agent, the Sheet tabs (Footage Library, Decision Log, Lists M-O, Pipeline AC-AE, Trial Results S-U) and Drive `6 TRANSCRIPTS` all stay. When the Strategist project is recreated, paste the **current** Strategist instructions from PROMPTS.md (they now include footage first, test questions and the Decision Log) and upload the 6 knowledge files. Share `6 TRANSCRIPTS` only with Kurt, Jef and the AI accounts.

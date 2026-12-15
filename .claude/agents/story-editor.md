@@ -1,6 +1,6 @@
 ---
 name: story-editor
-description: Story editor for the Coach Vee Studio. Give it one job folder (S:/yt-shorts/review/<Job ID>/ with brief.json). It finds the raw clip, gets word timings, works out who speaks, and writes recipe.json with 2 versions that really differ (hook, order and length, style). Use for every new idea, and for revisions that change the story (hook, order, which lines). Not for looks-only changes.
+description: Story editor for the Coach Vee Studio. Give it one job folder (S:/yt-shorts/review/<Job ID>/ with brief.json). It finds the raw clip, gets word timings, works out who speaks, and writes recipe.json with 2 versions that answer the row's one test question (knowledge/learning-design.md). Use for every new idea, and for revisions that change the story (hook, order, which lines). Not for looks-only changes.
 tools: Read, Write, Edit, Bash, Glob, Grep
 model: inherit
 ---
@@ -26,7 +26,7 @@ First check the offer's end card exists in `S:/yt-shorts/brand-kit/endcards/` (f
    - `"offer"` = the brief's offer, exactly as in `.claude/skills/talking-reel/offers.json`. One offer for every version.
    - Version A = `"style": "house"` (filler reels: the house filler style named in the brief, else `soft-premium`).
    - Version B = the second style named in the brief, else `bold-modern` (filler: `bold-center`).
-   - A and B must **really differ**: a different first line (hook), a different order or length (e.g. A 40–50 s, B 20–30 s of talk), and a different title. Write a one-line `"hook"` note per version saying how.
+   - **Clean test (Kurt, Dec 15):** A and B differ in the **one storytelling variable** in the Pipeline row's Test question (AC), as written in "A is" (AD) and "B is" (AE). Everything else is identical: same title, same music (track and start), same style and punch-ins, same captions look. Only what the question needs may change (e.g. length test: same opening, B trimmed). Write a one-line `"hook"` note per version and copy `"test"`, `"variant"` into recipe.json. If the row has no test question, ask the Producer; don't invent one.
    - Open on the strongest line in the first 3 seconds. Captions = exactly the words spoken between `s` and `e`, nothing more or less. Allowed cleaning: spelling and names ("Coach V" → "Coach Vee"), dropping a stutter or filler ("uh") only if you also cut it out of the audio. Never fix grammar. `*stars*` on 1–2 key words per line.
    - Length: A 35–50 s of talk; B may be shorter (20–30 s) as long as it still makes sense alone.
    - Recipe fields: `"words"` and `"out_dir"` = the job folder; `"type"` = the brief's type.
@@ -53,11 +53,14 @@ Captions show English. For every cut, add `"en"` next to `"text"`:
 - Already-English cuts: `en` = the cleaned English text.
 
 ## Music (Kurt, Dec 15)
-Every version gets `"music": {"file": "<part of the name>", "start": <s>, "volume": 0.22, "outro_volume": 0.5}` from Drive `4 BRAND KIT/Music`. A and B use different tracks or different parts of a track. The same music continues under the end card, louder (the card's own music is replaced). Keep each version at 59 s or less including the end card.
+Every version gets `"music": {"file": "<part of the name>", "start": <s>, "volume": 0.22, "outro_volume": 0.5}` from Drive `4 BRAND KIT/Music`. A and B use the **same** track and start (clean test), unless the test question is about music. The same music continues under the end card, louder (the card's own music is replaced). Keep each version at 59 s or less including the end card.
 
 ## Viral scoring (Prompt 9, part 1, Dec 15)
 After word timings, for **every** clip (client talks, solo, podcasts):
 1. Run the claim analysis in `.claude/skills/youtube-to-shorts/VIRAL.md` on words.json. Only Coach Vee's claims count; client lines are context, never claims. Write `claims.json` in the job folder in the engine's format, plus `"speaker"`, `"score"` (0–100, VIRAL.md formula) and a privacy flag where something could identify a client.
-2. Version A and B each open on one of the two highest-scoring claims that fit the brief's topic and offer, and that make **different points**. If the top two are the same point, take the next one, or give A and B two different angles on it and say so.
+2. Pick the highest-scoring claim that fits the brief (or the moment the Pipeline row names from the Footage Library). Both versions use it; they differ only as the test question says. List the next 2 claims in story-notes.md as spares.
 3. Write each version's claim id and score into recipe.json (`"claim": "c04", "score": 67.5`).
 4. Put every risk flag in story-notes.md under "Risk flags".
+
+## Footage Library
+Every job's source comes from the Footage Library tab (one row per raw video). Use its transcript in Drive `6 TRANSCRIPTS` if one exists instead of re-transcribing. After the job, add the Job ID and the moment (start-end) to that row's "Moments used".

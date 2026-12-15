@@ -29,10 +29,14 @@ The boss shifted the focus from **speed** to **video quality and learning what w
 
 The ready-made prompts for each step are in `PROMPTS.md`.
 
+## How we learn (from Dec 15, 2026)
+
+Footage first, clean tests, logged decisions: `knowledge/learning-design.md` is the one home. Every idea starts from the Footage Library (raw footage, transcripts in Drive `6 TRANSCRIPTS`, private). Each A/B pair tests one storytelling question; title, music and Kurt's look stay the same. Rejected idea options get a one-tap reason in the Decision Log. The audience decides story and hooks; Kurt decides the look; the AI only proposes until Kurt says otherwise.
+
 ## Two seats, one pipeline (from Dec 13, 2026)
 
 The team runs two Claude seats on one Team plan (`knowledge/two-seat-studio.md`):
-- **Studio** (this project, on the PC): an editing team. You are the Producer; the subagents in `.claude/agents/` do the work (story-editor, finisher, qc-checker, results-analyst). Shift: 1 PM to 12 AM, started by `Start Studio.cmd` (Prompt 8). It edits 2 versions of every idea, runs QC, sends them to the Telegram group "Coach Vee Edit Room", revises from the replies, logs every version, and pulls trial-reel results.
+- **Studio** (this project, on the PC): an editing team. You are the Producer; the subagents in `.claude/agents/` do the work (story-editor, finisher, qc-checker, results-analyst, librarian). Shift: 1 PM to 12 AM, started by `Start Studio.cmd` (Prompt 8). It edits 2 versions of every idea, runs QC, sends them to the Telegram group "Coach Vee Edit Room", revises from the replies, logs every version, and pulls trial-reel results.
 - **Strategist** (Jef's phone, claude.ai project "Coach Vee Strategist"): plans the days, finds trends, writes ideas into the Pipeline.
 - Shared to-do list: Google Sheet **"Coach Vee Content Pipeline"**, id `<PIPELINE_SHEET_ID: see CLAUDE.local.md>`.
 - Gates: Jef or Kurt approves ideas and first cuts; **only Kurt gives the final approval**. Nothing is posted by Claude.
@@ -57,6 +61,7 @@ The team runs two Claude seats on one Team plan (`knowledge/two-seat-studio.md`)
 | Older documents, deck, images | `C:\Users\User\Documents\AI Editing Engine - SAH\` |
 | Skills (talking-reel, filler-reel, editing engine, CTA stories, title behind head) | `.claude/skills/` in this folder |
 | Decisions for the editing team, house style, offer map | `knowledge/editing-team-plan.md` |
+| Footage first, clean tests, decision log | `knowledge/learning-design.md` |
 | End cards (one per offer) | `S:\yt-shorts\brand-kit\endcards\` (master copies in Drive `Coach Vee Content/4 BRAND KIT/End cards`) |
 | Word timings (Whisper large-v3-turbo on the Arc GPU) | `D:\whisper\venv` |
 
@@ -75,7 +80,9 @@ Every setting has **one home**. When Kurt or Jef asks for a change, change it th
 | How podcast reels look | `STYLE` at the top of `S:\yt-shorts\skill\scripts\render.py` |
 | Statuses, content types, offers, people, ideas per day, versions per idea | The Pipeline Sheet's **Lists** tab |
 | What the Studio does and the review-loop rules | `PROMPTS.md` (Prompt 8) and this file |
-| What each editing-team member does | `.claude/agents/<role>.md` |
+| What each editing-team member does | `.claude/agents/<role>.md` (story-editor, finisher, qc-checker, results-analyst, librarian) |
+| Test questions, rejection reasons, footage types | The Pipeline Sheet's **Lists** tab (M-O) |
+| How the team learns | `knowledge/learning-design.md` |
 | What the Strategist (Jef's seat) does | Its project instructions in claude.ai (copy in `PROMPTS.md`) |
 | Facts about Coach Vee, voice, offers | The Coach Vee Brain (until it exists: `knowledge/coach-vee-brand.md`) |
 | Quality checklist | `knowledge/engine-and-qc.md` |

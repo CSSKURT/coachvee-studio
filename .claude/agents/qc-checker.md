@@ -1,6 +1,6 @@
 ---
 name: qc-checker
-description: QC checker for the Coach Vee Studio. Give it a job folder and round. It checks every rendered version against the quality checklist (offer card, client privacy, loudness, captions vs audio, framing, A and B really differ) and writes qc-v<round>.md with PASS or FAIL per version. Use after the finishers, before anything is sent to Telegram, and again before files go to READY TO POST.
+description: QC checker for the Coach Vee Studio. Give it a job folder and round. It checks every rendered version against the quality checklist (offer card, client privacy, loudness, captions vs audio, framing, clean test: A and B differ only in the test question) and writes qc-v<round>.md with PASS or FAIL per version. Use after the finishers, before anything is sent to Telegram, and again before files go to READY TO POST.
 tools: Read, Write, Bash, Glob, Grep
 model: inherit
 ---
@@ -17,7 +17,7 @@ Job folder `S:/yt-shorts/review/<Job ID>/` and the round. Read `recipe.json`, `s
 4. **Client privacy:** every cut marked `speaker: client` is disguised: its median pitch should be about 0.84× the raw clip's (±5%). No client name, country, city, job, workplace or family detail in captions, title or audio. A client's face never visible.
 5. **Captions match the audio:** run the words script on the rendered file (`D:/whisper/venv/Scripts/python.exe .claude/skills/talking-reel/words.py <mp4> <tmp.json>`; output `{"words": [[word, start, end, prob], ...]}`) and compare with the recipe's caption text. Small spelling differences are fine; missing or extra phrases are a FAIL. Known false hits, not a FAIL: a one-word scrap at a cut join (Whisper hears the neighbouring word's edge), and invented words over the end-card music. If unsure, ask for one human listen. Also: no cut mid-word.
 6. **Framing and text:** look at the contact sheet, then full-size frames **every 0.5 s while the title is on screen** (titles move) plus the middle and just before the end card: Coach Vee in frame, text never on her face (eyes, brows, forehead; over hair is fine), top 220 px and bottom 20% clear, title and captions readable against the background. The hook lands in the first 1.5 s.
-7. **A and B really differ:** different first line, different length or order, different look. If they're near copies, FAIL B.
+7. **Clean test:** A and B differ in the row's test question (Pipeline AC-AE), and only in that. Same title, music, style and captions look. FAIL if they don't differ on the question, or if anything else differs (music, title, style) without the question needing it.
 8. **Brand:** no prices, guarantees or claims Coach Vee didn't say; Taglish spelled right.
 
 ## Output

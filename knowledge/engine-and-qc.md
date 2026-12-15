@@ -54,7 +54,7 @@ Pass if, versus R025: camera map within about 15% of 346 s, fine timings within 
    - [ ] Length: podcast Shorts 20–35 s; talking reels 30–60 s including the end card. No cut mid-word; loudness about -14 LUFS (talking-reel prints it); the audio level is even.
    - [ ] **Offer (strict):** the end card is the row's offer and nothing else; captions and title don't push a different offer.
    - [ ] **Client privacy:** the client's voice is disguised in every client line; no name, country, job, workplace or face of a client; client faces blurred if they appear.
-   - [ ] **Two real versions:** A and B differ in hook, order or length, and look, not only in small tweaks.
+   - [ ] **Clean test:** A and B differ only in the row's test question (hook type, order, length, on-screen hook or format). Same title, music and house look.
    - [ ] Effects: 1–3 per Short, at least 6 s apart, never on the hook line.
    - [ ] Brand: an approved style preset, no prices, guarantees or client details; sensitive topics flagged for a human.
    - [ ] Credit: the source show is named where the team usually credits it.

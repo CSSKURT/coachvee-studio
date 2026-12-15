@@ -14,7 +14,7 @@ Plus **Google Drive**, folder **Coach Vee Content**: upload raw clips from your 
 The **Coach Vee Content Pipeline** Google Sheet is where everything is tracked. You can look at it any time, especially the **Today** tab, but you rarely need to type in it: the AI does that.
 
 ## 1. Plan (Claude app)
-Every day is **3 ideas: 1 podcast reel, 1 filler reel, 1 client talk**. Each becomes 2 different versions, both posted as trial reels, so the market picks the winner.
+Every day is **3 ideas: 1 podcast reel, 1 filler reel, 1 client talk**. Each idea starts from footage we already have (Footage Library tab) and becomes 2 versions that test **one storytelling question** (e.g. verdict first vs. in order), both posted as trial reels, so the audience tells us what works.
 
 Talk to it like a teammate. For example:
 - "Plan next week. Monday Baby Girl book, Wednesday consultations, you pick the rest."
@@ -33,7 +33,7 @@ Put each clip in `Coach Vee Content → 1 RAW →` the right folder, and name it
 (type, date, a few topic words, number). On a phone, the right folder + the date + a few words is enough. **Never put a client's name in a file name.** The full guide is the READ ME FIRST file in that folder.
 
 ## 2. Review (Telegram)
-The Studio (the PC) sends each idea as **two versions, A and B**: A in Kurt's house style, B in a different look, with a different hook and length. **Both get posted as trials**, so you're not picking one: you're making both good.
+The Studio (the PC) sends each idea as **two versions, A and B**: both in Kurt's house style; they differ only in the test question written in the Pipeline row (AC-AE). When you reject an idea option, pick a one-tap reason in the Decision Log; it's how the AI will learn what we like. **Both get posted as trials**, so you're not picking one: you're making both good.
 **Reply to the video message** (swipe on it) and say what you want, in plain words:
 - "OK both"
 - "A: smaller title. B: start 2 seconds later"

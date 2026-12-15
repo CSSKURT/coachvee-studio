@@ -15,7 +15,7 @@ What exists now:
 |---|---|
 | Where editing happens | Only on the Studio seat (the PC). The Studio makes the **story cut and the polish**. Kurt and Jef only review. |
 | Daily output | 3 ideas × 2 versions = **6 trial reels a day**: 1 interview/podcast reel, 1 filler reel, 1 Coach Vee and client talk. |
-| How versions differ | Each version gets a different **hook (first 3 s)**, a different **story order and length**, and a different **visual style**. |
+| How versions differ | **Clean test (Dec 15):** A and B differ in **one storytelling question** (hook type, story order, length, on-screen hook, or format). Title, music and Kurt's house look stay the same. See `learning-design.md`. |
 | Offer rule (strict) | An idea has **one** offer. Every version ends with that offer's end card and CTA, and nothing else. |
 | Idea review (Strategist seat) | Each idea comes with: a score against Coach Vee's past winners, trend momentum, an AI virality score from 1 to 10 with the reasons, and offer fit. |
 | Client talks | Coach Vee sits at a laptop and the client is heard, not seen. **Always disguise the client's voice** and cut anything that identifies them: names, country, job, workplace. |
@@ -81,9 +81,9 @@ The Katana chat found some problems on the live pages (prices that don't match, 
 | Role | Job |
 |---|---|
 | **Producer** (the main Studio session) | Reads approved ideas from the Pipeline, writes each job's brief, hands the work to the subagents below, sends versions to Telegram, logs every round. Prompt 8 in `PROMPTS.md`. |
-| **Story editor** (`.claude/agents/story-editor.md`) | Finds the raw clip, gets word timings, works out who speaks, writes **two different cuts** (different hook, order and length) into recipe.json, and cuts out anything that identifies a client. |
+| **Story editor** (`.claude/agents/story-editor.md`) | Finds the raw clip, gets word timings, works out who speaks, writes **two cuts that differ only in the row's test question** into recipe.json, and cuts out anything that identifies a client. |
 | **Finisher** (`.claude/agents/finisher.md`, one run per version) | Version A in the house style (section 2), version B in the second look. A and B render at the same time. |
-| **QC checker** (`.claude/agents/qc-checker.md`) | Runs the checklist in `engine-and-qc.md`, plus: captions match the audio, the offer matches the idea, the client is disguised, nothing identifies a client, the safe zones are clear, A and B really differ. |
+| **QC checker** (`.claude/agents/qc-checker.md`) | Runs the checklist in `engine-and-qc.md`, plus: captions match the audio, the offer matches the idea, the client is disguised, nothing identifies a client, the safe zones are clear, A and B differ only in the test question. |
 | **Results analyst** (`.claude/agents/results-analyst.md`) | Pulls trial numbers 48–72 h after posting, suggests a winner with the reason, drafts the lesson for the Brain. A person confirms. |
 
 **Shift:** the Studio window is open 1 PM to 12 AM (Kurt opens it with `Start Studio.cmd`, which starts the shift by itself). It checks every 15 minutes, catches up on start (replies, open revisions, approved ideas, due results), posts a 9 PM summary and a closing note. The Strategist stays on claude.ai, so planning works any time.
@@ -154,4 +154,4 @@ Kurt's bar, learned from his notes. Every reel must have all of these:
 - English captions as whole sentences, tight 2-line blocks, red key words grouped, fast slide-fade-up, no overlaps.
 - Lines that breathe (never clipped).
 - A green-screen hearts outro that lands after her last line.
-- A and B that tell the story differently (in order vs. verdict first), with different music and punch-ins.
+- A and B that tell the story differently (in order vs. verdict first). *Since Dec 15: same music, title and look; only the storytelling question differs (clean tests).*

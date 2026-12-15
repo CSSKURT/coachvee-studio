@@ -5,7 +5,7 @@ description: Use when the Studio edits a talking reel of Coach Vee (client talk 
 
 # Talking reel (story cut + polish)
 
-One recipe = one idea. Each version (A, B…) has its own story cut and style, so the trial reels really differ.
+One recipe = one idea. Versions A and B answer the idea's one test question (knowledge/learning-design.md): they differ only in that storytelling variable; title, music and look stay the same.
 Read `knowledge/editing-team-plan.md` first. It holds the decisions and Kurt's house style.
 
 ## The three files you touch
@@ -26,7 +26,7 @@ Read `knowledge/editing-team-plan.md` first. It holds the decisions and Kurt's h
 3. **Read the words and find out who speaks.** In client talks the client is heard, not seen. Check a frame: if Coach Vee is listening (mouth closed, smiling), it's the client. Mark those cuts `"speaker": "client"`. They always get the voice disguise.
 4. **Write the story cut.** Lead with the strongest line in the first 3 s. Then give the example, then the why, and end on a line that lands. Aim for 35–50 s of talk; the end card adds about 6.5 s.
    - Cut out anything that identifies a client: name, country, job, workplace, family details.
-   - Make **2 versions that really differ**: a different hook, a different order and length, and a different style.
+   - Make **2 versions for a clean test**: they differ only in the row's test question (e.g. verdict first vs in order). Same title, music and house style.
    - Give **every version the same offer**. Never mix offers.
 5. **Fill in each cut:** `s` and `e` (seconds in the raw clip; the script snaps them to word edges) and `text` (the exact words as captions should read, cleaned up, e.g. "Coach V" → "Coach Vee"). Put `*stars*` around 1–2 key words per line; those turn into the red italic serif.
 6. **Title:** `line1` is 2 short lines of caps (use `\n` between them) and `line2` is a lowercase script tag. Keep it under 6 words on top. It must never repeat the caption.
@@ -74,7 +74,7 @@ After changing a style or this skill: add a CHANGELOG line, make a save point, a
 - **Music bed:** add `"music": {"file": "<part of the file name>", "start": <seconds into the song>, "volume": 0.22}` to a version (or the whole recipe). Files come from Drive `4 BRAND KIT/Music`. The music ducks under speech and fades out into the end card. Every version gets music unless Kurt says otherwise.
 - **Length cap:** the script stops if a version would be over 59 s with the end card (Kurt's rule).
 - **Client voice:** pitch 1.07 with formants kept (Kurt picked "voice-2"). Never go below 0.93.
-- **A and B must tell the story differently** (order, hook, music, pacing), not just change fonts.
+- **Replaced Dec 15 (clean tests):** A and B differ in the one test question only, not in music, title or look.
 - **English subtitles:** each cut can carry `"en"`; captions then show the English, spread over the time she speaks. The story editor writes it; QC checks it against the spoken words.
 - **Caption look (Kurt's edits):** white Montserrat Bold phrases, key words in a bigger red heavy italic serif (Playfair at 800), soft blurred shadow.
 - **Title fonts:** Bodoni Moda Black at a sturdier optical size (`BodoniModa-BlackDisplay.ttf`), squeezed to 56%, auto-sized so the widest line fills 84% of the width; script line Pinyon, slightly see-through, auto-sized to 80%.
