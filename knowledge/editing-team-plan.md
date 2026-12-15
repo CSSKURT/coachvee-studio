@@ -145,3 +145,13 @@ YouTube podcasts don't need uploading. Put the link in the Pipeline.
 - The 4 missing end cards: FFA, ABC, Matchmaking Consultation, Masterclass.
 - A house filler style like OUTPUT425 (editorial photos with thin serif words).
 - The exact fonts from Kurt's CTA. Titles use Bodoni Moda Bold + Pinyon Script until he names the real ones.
+
+## First approved reel (J0002, Dec 15, 2026, after 3 rounds)
+Kurt's bar, learned from his notes. Every reel must have all of these:
+- Background music, ducked under speech, carried louder into the outro.
+- A light client voice (pitch 1.07, formants kept), never male-sounding.
+- Title behind her head, readable in the first 3 s (auto-fit above the head).
+- English captions as whole sentences, tight 2-line blocks, red key words grouped, fast slide-fade-up, no overlaps.
+- Lines that breathe (never clipped).
+- A green-screen hearts outro that lands after her last line.
+- A and B that tell the story differently (in order vs. verdict first), with different music and punch-ins.
