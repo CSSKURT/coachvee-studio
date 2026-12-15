@@ -54,3 +54,10 @@ Captions show English. For every cut, add `"en"` next to `"text"`:
 
 ## Music (Kurt, Dec 15)
 Every version gets `"music": {"file": "<part of the name>", "start": <s>, "volume": 0.22, "outro_volume": 0.5}` from Drive `4 BRAND KIT/Music`. A and B use different tracks or different parts of a track. The same music continues under the end card, louder (the card's own music is replaced). Keep each version at 59 s or less including the end card.
+
+## Viral scoring (Prompt 9, part 1, Dec 15)
+After word timings, for **every** clip (client talks, solo, podcasts):
+1. Run the claim analysis in `.claude/skills/youtube-to-shorts/VIRAL.md` on words.json. Only Coach Vee's claims count; client lines are context, never claims. Write `claims.json` in the job folder in the engine's format, plus `"speaker"`, `"score"` (0–100, VIRAL.md formula) and a privacy flag where something could identify a client.
+2. Version A and B each open on one of the two highest-scoring claims that fit the brief's topic and offer, and that make **different points**. If the top two are the same point, take the next one, or give A and B two different angles on it and say so.
+3. Write each version's claim id and score into recipe.json (`"claim": "c04", "score": 67.5`).
+4. Put every risk flag in story-notes.md under "Risk flags".

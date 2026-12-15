@@ -33,3 +33,6 @@ Write `qc-v<round>.md` in the job folder: one section per version with PASS/FAIL
 ## English subtitles check (Kurt, Dec 15)
 For every cut with `en`: read `text` (and the Whisper words for that time) and check the English says the same thing. FAIL if a meaning is wrong, missing or added; WARN if the wording is stiff or too long to read in the time on screen (more than about 3 words per second). Name the cut and give the corrected line. Fixes go to the story-editor.
 Also check the music: present under the talk, quieter than her voice, continuing under the end card a bit louder, no second track starting at the end card.
+
+## Claim risk check (Prompt 9, part 1)
+Read the job's `claims.json` and each version's `"claim"`. A claim flagged `verify`, `generalization` or `sensitive` = **WARN** (the Producer mentions it when sending). `named person` or a privacy flag about a client that is still in the cut = **FAIL**.

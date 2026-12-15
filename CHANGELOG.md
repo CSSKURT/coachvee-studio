@@ -28,3 +28,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-15: Telegram connected (bot @coachvee_studio_bot, Kurt paired, Edit Room group added). Jef to pair later. Asked by Kurt.
 - 2026-12-15: Telegram group fixed (bot group privacy off, re-added); group limited to Kurt until Jef pairs.
 - 2026-12-15: SETUP GUIDE: migration checklist for the two new accounts + tonight's Telegram lessons. Asked by Kurt.
+- 2026-12-15: Prompt 9 part 1: Story editor scores every clip's claims (claims.json, score in recipe), QC checks claim risk flags. Tested on DRY-0001. Asked by Kurt.
