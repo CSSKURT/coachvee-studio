@@ -45,7 +45,7 @@ Example recipe: `examples/recipe-clienttalk.json`. It's the IMG_9255 test, which
 
 1. Trims each cut and snaps it to word edges.
 2. Applies a punch-in (100% / 115%, alternating, centred on her face), crops to 1080×1920 and applies the grade.
-3. Disguises the client's voice: rubberband pitch 0.84 with shifted formants.
+3. Disguises the client's voice: pitch from the style file (house: 1.07, formants kept, Kurt Dec 15).
 4. Retouches under the eyes with MediaPipe face landmarks, frame by frame.
 5. Adds the ASS captions (Inter, with key words in Playfair Display Bold Italic red) and the title (Bodoni Title Bold + Pinyon Script, fading in and rising).
 6. Cross-fades into the offer's end card.
