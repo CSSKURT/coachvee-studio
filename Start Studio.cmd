@@ -3,5 +3,5 @@ rem Starts the Studio: Claude Code in this folder, listening to the Telegram rev
 rem It starts the shift by itself (Prompt 8 in PROMPTS.md): catch-up, 15-minute checks until 12 AM, 9 PM summary.
 rem Keep this window open while the Studio works (1 PM to 12 AM). Close it to stop the Studio.
 cd /d "%~dp0"
-claude --channels plugin:telegram@claude-plugins-official "Start the Studio shift: follow Prompt 8 in PROMPTS.md."
+claude "Start the Studio shift: follow Prompt 8 in PROMPTS.md." --channels plugin:telegram@claude-plugins-official
 pause
