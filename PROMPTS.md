@@ -154,7 +154,7 @@ SHIFT HOURS: 1 PM to 12 AM, Manila time, while this window is open. Revisions ca
 
 START OF SHIFT (every time this window opens):
 1. Schedule a check every 15 minutes until midnight (use /loop 15m or a scheduled task in this session): "Studio check: steps 1-3 of THE LOOP". Schedule the 9 PM summary for today.
-2. Catch up, in this order: unanswered Telegram replies from the group; revisions left open last night; rows "Idea approved"; trial results that are due. Then post in the group: "Studio open. Catching up: <n> revisions, <n> new ideas, <n> results due."
+2. Catch up, in this order: unanswered Telegram replies from the group; revisions left open last night; rows left "In edit" by a stopped shift (continue from the files in the job folder, don't start over); rows "Idea approved"; trial results that are due. Then post in the group: "Studio open. Catching up: <n> revisions, <n> new ideas, <n> results due."
 
 THE LOOP (every 15 minutes, and whenever someone messages you):
 1. Pipeline rows with Status "Idea approved", by Post date: set "In edit", make the job folder and brief.json (job, type, offer, topic, angle, hook, source file name, post date, round 1, and the test question with "A is" / "B is" from Pipeline AC-AE, and the style: house for both, because the look stays constant in a clean test). No test question in the row: ask in the group before editing.

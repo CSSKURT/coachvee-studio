@@ -59,7 +59,7 @@ The team runs two Claude seats on one Team plan (`knowledge/two-seat-studio.md`)
 | Benchmark database | `S:\yt-shorts\bench\benchmark.db` (read `S:\yt-shorts\bench\README.md`) |
 | Benchmark Google Sheet | "Shorts Engine Benchmark Log", id `<BENCHMARK_SHEET_ID: see CLAUDE.local.md>` |
 | Finished Shorts and podcast projects | `S:\yt-shorts\projects\` |
-| Older documents, deck, images | `C:\Users\User\Documents\AI Editing Engine - SAH\` |
+| Older documents, deck, images | `S:\AI Editing Engine - SAH\` |
 | Skills (talking-reel, filler-reel, editing engine, CTA stories, title behind head) | `.claude/skills/` in this folder |
 | Decisions for the editing team, house style, offer map | `knowledge/editing-team-plan.md` |
 | Footage first, clean tests, decision log | `knowledge/learning-design.md` |

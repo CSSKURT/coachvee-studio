@@ -25,7 +25,7 @@ First check the offer's end card exists in `S:/yt-shorts/brand-kit/endcards/` (f
 5. **Write recipe.json** in the job folder (copy the shape of `.claude/skills/talking-reel/examples/recipe-clienttalk.json`, or `.claude/skills/filler-reel/examples/recipe-example.json` for filler reels). Rules:
    - `"offer"` = the brief's offer, exactly as in `.claude/skills/talking-reel/offers.json`. One offer for every version.
    - Version A = `"style": "house"` (filler reels: the house filler style named in the brief, else `soft-premium`).
-   - Version B = the second style named in the brief, else `bold-modern` (filler: `bold-center`).
+   - Version B = the same style as A (clean test, Dec 15), unless the brief names another.
    - **Clean test (Kurt, Dec 15):** A and B differ in the **one storytelling variable** in the Pipeline row's Test question (AC), as written in "A is" (AD) and "B is" (AE). Everything else is identical: same title, same music (track and start), same style and punch-ins, same captions look. Only what the question needs may change (e.g. length test: same opening, B trimmed). Write a one-line `"hook"` note per version and copy `"test"`, `"variant"` into recipe.json. If the row has no test question, ask the Producer; don't invent one.
    - Open on the strongest line in the first 3 seconds. Captions = exactly the words spoken between `s` and `e`, nothing more or less. Allowed cleaning: spelling and names ("Coach V" → "Coach Vee"), dropping a stutter or filler ("uh") only if you also cut it out of the audio. Never fix grammar. `*stars*` on 1–2 key words per line.
    - Length: A 35–50 s of talk; B may be shorter (20–30 s) as long as it still makes sense alone.

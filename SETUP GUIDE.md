@@ -113,7 +113,7 @@ Same PC, same Windows user, so **almost everything carries over by itself**. Wha
 4. **Share the footage folder:** in drive.google.com, right-click **Coach Vee Content** → Share → add Jef and Coach Vee as **Editors**. Open **READ ME FIRST** inside it and send the link to whoever films.
 5. **End cards:** export the 4 missing end cards (FFA, ABC, Matchmaking Consultation, Masterclass) as 1080×1920 MP4s into `Coach Vee Content/4 BRAND KIT/End cards`, named exactly as in READ ME FIRST. Until a card is there, the Studio refuses ideas for that offer. That's on purpose.
 6. **Trial reel limit:** on Coach Vee's phone, start a new reel and look at the trial option. Note how many trials a day it allows (if it shows a limit) and put it in the Sheet's **Lists** tab next to "Trial reels per day".
-7. Open the **Code** tab and choose this folder: `C:\Users\User\Documents\AI Editing Engine - SAH\A-Tier Content Team`.
+7. Open the **Code** tab and choose this folder: `S:\AI Editing Engine - SAH\A-Tier Content Team`.
 8. Paste **Prompt 0** from `PROMPTS.md`.
 
 **It worked if** Claude replies with the mission in a few lines, a list of what it can and can't reach (including the Drive path and D:\whisper), and a speed test result next to the Dec 11 numbers. If it says a connector is missing, connect it and say "check again". Then say: *"Save the Coach Vee Content path in two-seat-studio.md."*

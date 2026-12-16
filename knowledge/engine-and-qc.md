@@ -65,7 +65,7 @@ A past example: Short 2 (Talk Sheets) failed its first check. The checklist cove
 
 ## Setting up on another PC
 Only needed if `S:\yt-shorts` isn't there.
-1. Unzip the team kit: `C:\Users\User\Documents\AI Editing Engine - SAH\YouTube to Shorts - Team Kit.zip` (copy it over if this is another computer).
+1. Unzip the team kit: `S:\AI Editing Engine - SAH\YouTube to Shorts - Team Kit.zip` (copy it over if this is another computer).
 2. Follow `S:\yt-shorts\WINDOWS-CHANGES.txt` (or the copy in this project's `knowledge/` folder): Python 3.11 venv, pip with `--timeout 60 --retries 15`, `PYTHONUTF8=1`, the one-line fonts-path fix in render.py, `YTS_THREADS=6`.
 3. Put the engine on the fastest drive (an SSD).
 4. Run the speed parity test on a downloaded podcast and record it as a new session, noting the different PC.

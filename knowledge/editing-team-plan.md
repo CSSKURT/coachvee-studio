@@ -155,3 +155,18 @@ Kurt's bar, learned from his notes. Every reel must have all of these:
 - Lines that breathe (never clipped).
 - A green-screen hearts outro that lands after her last line.
 - A and B that tell the story differently (in order vs. verdict first). *Since Dec 15: same music, title and look; only the storytelling question differs (clean tests).*
+
+## Decisions at the move to the new account (Kurt, Dec 16, 2026)
+- **Studio seat:** runs on the new Claude account; Kurt is the Owner. **Strategist:** rebuilt on the new account, Kurt only for now (Jef joins later).
+- **Practice phase:** nothing is posted yet and no results are counted until Kurt says so.
+- **Client talks:** clients agreed to have them posted. Voices stay disguised and identifying details are still cut.
+- **Music:** released songs are allowed, with reels at 59 s or less. Kurt knows this is his call: a short length does not by itself make a song fair use, and Instagram can still mute or limit a reel. This replaces the Dec 16 morning request for a non-commercial track on J0005.
+- **The look from here:** Kurt adds reference reels, the editor replicates their style, Kurt puts his spin on it (`style-library/README.md`). He also wants to change the **colour and the ending**; details to come from him.
+
+### Open jobs at the move (remove this list once they are done)
+| Job | Where it stopped | Next |
+|---|---|---|
+| J0004 client talk | v1A and v1B passed QC with warnings. **Kurt approved both, Dec 16** | Final QC, copy to `3 READY TO POST`, update the Sheet (Gate 3, Approved by, Status) |
+| J0003 podcast | v1A and v1B re-rendered Dec 16 10:34 after QC v1 failed both | QC again, then send to Telegram |
+| J0005 filler | Recipe ready with "Criminal" from 44.5 s; not rendered | Render A and B, QC, send |
+| J0002 client talk | Approved Dec 15, in `3 READY TO POST` | Nothing: not posted (practice phase) |

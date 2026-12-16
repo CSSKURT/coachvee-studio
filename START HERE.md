@@ -23,7 +23,7 @@ Jef plans (Claude app) ──► Pipeline Sheet ──► Studio editing team (t
 ```
 
 - **Two Claude seats.** The **Studio** (Seat 1, the PC) edits everything. The **Strategist** (Seat 2, Jef's phone) plans and writes. They don't chat with each other; they share the **Pipeline Sheet** and the **Telegram group**.
-- **Every day: 3 ideas × 2 versions = 6 trial reels.** 1 podcast reel, 1 filler reel, 1 client talk. Version A is your house style, version B a clearly different look, with a different hook and length too.
+- **Every day: 3 ideas × 2 versions = 6 trial reels.** 1 podcast reel, 1 filler reel, 1 client talk. Both versions use your house style and differ in one storytelling question (a clean test).
 - **The Studio is an editing team on Claude Code:** a Producer with four subagents: Story editor, Finisher (runs once for A, once for B), QC checker, Results analyst. Each one is a file in `.claude/agents/`, so you can change one role without touching the others.
 - **Studio hours: 1 PM to 12 AM**, while the window on the PC is open. Jef's planning (claude.ai on his phone) works any time.
 - **Hard rules:** one idea = one offer, and both versions end with that offer's card only. Client voices are always disguised, and anything that identifies a client is cut.
@@ -63,8 +63,8 @@ The Studio is told not to overbuild: it must ask you before adding any new tool,
 | Filler / text-hook reels | **Works**: 3 starter looks. A house look like your OUTPUT425 is still to build. |
 | Drive repository + naming | **Ready**: "Coach Vee Content" with all folders and the naming guide. Share it with Jef and Coach Vee. |
 | Sheet: virality scores, Trial Results | **Ready** (new columns X–AB, new tab) |
-| End cards | Strategic Consultation and Baby Girl are ready (cut from your finals). FFA, ABC, Matchmaking Consultation and Masterclass are **missing**: export them into Drive `4 BRAND KIT/End cards`. |
-| Review loop in Telegram | **Designed, not yet tested.** It gets tested in Setup Part B. |
+| End cards | Strategic Consultation, Baby Girl and Masterclass are ready. FFA, ABC and Matchmaking Consultation are **missing**: export them into Drive `4 BRAND KIT/End cards`. |
+| Review loop in Telegram | **Works** (Dec 16), with one Claude window open in this folder at a time. |
 | Carousels / statics, trend reels | Not built yet |
 | Coach Vee Brain, analytics learning, trend scans, style library | Planned: one per week after setup (Setup Part E) |
 

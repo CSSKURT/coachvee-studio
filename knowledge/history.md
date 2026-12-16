@@ -41,8 +41,8 @@ Only 1 Short per podcast was made (3 in total). Each podcast has 5–7 more scor
 | Beginner's guide | https://claude.ai/artifact/VmAiQvtaNLDaZPAt4xZUx5 |
 | Deck for Sir Tony (12 slides, with speaking notes) | https://claude.ai/artifact/WcqC323QdgM1DmHxcX32LX |
 | Progress report (results first, AI-readable) | https://claude.ai/artifact/5At9PNbpe57Yg3ASZDFaCZ, plus `WhatsApp report\Shorts engine progress report.md` |
-| WhatsApp result images | `C:\Users\User\Documents\AI Editing Engine - SAH\WhatsApp report\` |
-| Resume notes from the overnight session | `C:\Users\User\Documents\AI Editing Engine - SAH\RESUME - Dec 11 night.md` |
+| WhatsApp result images | `S:\AI Editing Engine - SAH\WhatsApp report\` |
+| Resume notes from the overnight session | `S:\AI Editing Engine - SAH\RESUME - Dec 11 night.md` |
 | Vision deck (Kurt's PDF) | `D:\Kurt\Downloads\The AI A-Tier Content Team — Systematizing Coach Vee's Content Pipeline.pdf` |
 
 The claude.ai links belong to the first Claude account. If the new account can't open them, the local Markdown copies and the benchmark Sheet hold the same numbers.

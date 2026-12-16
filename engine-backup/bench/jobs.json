@@ -1,0 +1,1426 @@
+[
+ {
+  "id": "R012-copy",
+  "run": "R012",
+  "stage": "import",
+  "step": "Copy episode HDD to NVMe (not engine time)",
+  "cmd": [
+   "bash",
+   "-c",
+   "cp \"D:/Kurt/Downloads/Get to know more of Coach Vee and Kuya Dan of DZMM Radio ｜ Showtime Online U.mp4\" \"S:/yt-shorts/projects/Showtime - Coach Vee and Kuya Dan/Showtime - Coach Vee and Kuya Dan.mp4\""
+  ]
+ },
+ {
+  "id": "R012-tr",
+  "run": "R012",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Showtime - Coach Vee and Kuya Dan/_shorts_work_showtime_coach_vee_and_kuya_dan",
+   "--media",
+   "S:/yt-shorts/projects/Showtime - Coach Vee and Kuya Dan/Showtime - Coach Vee and Kuya Dan.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R012-cam",
+  "run": "R012",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Showtime - Coach Vee and Kuya Dan/_shorts_work_showtime_coach_vee_and_kuya_dan",
+   "--video",
+   "S:/yt-shorts/projects/Showtime - Coach Vee and Kuya Dan/Showtime - Coach Vee and Kuya Dan.mp4"
+  ]
+ },
+ {
+  "id": "R013-copy",
+  "run": "R013",
+  "stage": "import",
+  "step": "Copy episode HDD to NVMe (not engine time)",
+  "cmd": [
+   "bash",
+   "-c",
+   "cp \"D:/Kurt/Downloads/Vanessa 'Coach Vee' Antonio - Unraveling the Complexities of Filipino Dating Culture - LTR (720p, h264, youtube).mp4\" \"S:/yt-shorts/projects/LTR - Filipino Dating Culture/LTR - Filipino Dating Culture.mp4\""
+  ]
+ },
+ {
+  "id": "R013-tr",
+  "run": "R013",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/LTR - Filipino Dating Culture/_shorts_work_ltr_filipino_dating_culture",
+   "--media",
+   "S:/yt-shorts/projects/LTR - Filipino Dating Culture/LTR - Filipino Dating Culture.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R013-cam",
+  "run": "R013",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/LTR - Filipino Dating Culture/_shorts_work_ltr_filipino_dating_culture",
+   "--video",
+   "S:/yt-shorts/projects/LTR - Filipino Dating Culture/LTR - Filipino Dating Culture.mp4"
+  ]
+ },
+ {
+  "id": "R014-copy",
+  "run": "R014",
+  "stage": "import",
+  "step": "Copy episode HDD to NVMe (not engine time)",
+  "cmd": [
+   "bash",
+   "-c",
+   "cp \"D:/Kurt/Downloads/Coach Vee's Love Hacks： How to Make Them Fall Head Over Heels ｜ It's A Beautiful Day.mp4\" \"S:/yt-shorts/projects/Love Hacks - Fall Head Over Heels/Love Hacks - Fall Head Over Heels.mp4\""
+  ]
+ },
+ {
+  "id": "R014-tr",
+  "run": "R014",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Love Hacks - Fall Head Over Heels/_shorts_work_love_hacks_fall_head_over_heels",
+   "--media",
+   "S:/yt-shorts/projects/Love Hacks - Fall Head Over Heels/Love Hacks - Fall Head Over Heels.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R014-cam",
+  "run": "R014",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Love Hacks - Fall Head Over Heels/_shorts_work_love_hacks_fall_head_over_heels",
+   "--video",
+   "S:/yt-shorts/projects/Love Hacks - Fall Head Over Heels/Love Hacks - Fall Head Over Heels.mp4"
+  ]
+ },
+ {
+  "id": "R015-copy",
+  "run": "R015",
+  "stage": "import",
+  "step": "Copy episode HDD to NVMe (not engine time)",
+  "cmd": [
+   "bash",
+   "-c",
+   "cp \"D:/Kurt/Downloads/Coach Vee's Love Hacks： Exposing Dangers of Workplace Romance.mp4\" \"S:/yt-shorts/projects/Love Hacks - Workplace Romance/Love Hacks - Workplace Romance.mp4\""
+  ]
+ },
+ {
+  "id": "R015-tr",
+  "run": "R015",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/_shorts_work_love_hacks_workplace_romance",
+   "--media",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/Love Hacks - Workplace Romance.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R015-cam",
+  "run": "R015",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/_shorts_work_love_hacks_workplace_romance",
+   "--video",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/Love Hacks - Workplace Romance.mp4"
+  ]
+ },
+ {
+  "id": "R016-copy",
+  "run": "R016",
+  "stage": "import",
+  "step": "Copy episode HDD to NVMe (not engine time)",
+  "cmd": [
+   "bash",
+   "-c",
+   "cp \"D:/Kurt/Downloads/Trade Talks How the Rich Date Secrets of Matchmaking with Coach Vee Antonio The High Life - Bilyonaryo News Channel (720p, h264, youtube).mp4\" \"S:/yt-shorts/projects/Trade Talks - How the Rich Date/Trade Talks - How the Rich Date.mp4\""
+  ]
+ },
+ {
+  "id": "R016-tr",
+  "run": "R016",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Trade Talks - How the Rich Date/_shorts_work_trade_talks_how_the_rich_date",
+   "--media",
+   "S:/yt-shorts/projects/Trade Talks - How the Rich Date/Trade Talks - How the Rich Date.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R016-cam",
+  "run": "R016",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Trade Talks - How the Rich Date/_shorts_work_trade_talks_how_the_rich_date",
+   "--video",
+   "S:/yt-shorts/projects/Trade Talks - How the Rich Date/Trade Talks - How the Rich Date.mp4"
+  ]
+ },
+ {
+  "id": "R012-fine",
+  "run": "R012",
+  "stage": "edit",
+  "step": "Fine timings for 3 chosen clips",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Showtime - Coach Vee and Kuya Dan/_shorts_work_showtime_coach_vee_and_kuya_dan",
+   "--windows",
+   "278-331,365-415,686-745",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R025-vtt",
+  "run": "R025",
+  "stage": "analysis",
+  "step": "Transcript from YouTube captions (no Whisper)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved_captions",
+   "--vtt",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.fil-orig.vtt"
+  ]
+ },
+ {
+  "id": "R025-cam",
+  "run": "R025",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved_captions",
+   "--video",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.mp4"
+  ]
+ },
+ {
+  "id": "R027-vtt",
+  "run": "R027",
+  "stage": "analysis",
+  "step": "Transcript from YouTube captions (no Whisper)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions",
+   "--vtt",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.fil-orig.vtt"
+  ]
+ },
+ {
+  "id": "R027-cam",
+  "run": "R027",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions",
+   "--video",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.mp4"
+  ]
+ },
+ {
+  "id": "R025-fine",
+  "run": "R025",
+  "stage": "edit",
+  "step": "Fine timings for chosen clip",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved_captions",
+   "--windows",
+   "1636-1712",
+   "--lang",
+   "tl",
+   "--media",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.mp4"
+  ]
+ },
+ {
+  "id": "R029-vtt",
+  "run": "R029",
+  "stage": "analysis",
+  "step": "Transcript from YouTube captions (no Whisper)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women_captions",
+   "--vtt",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Almost Honest - Dating Power and Filipino Women.en-orig.vtt"
+  ]
+ },
+ {
+  "id": "R029-cam",
+  "run": "R029",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women_captions",
+   "--video",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Almost Honest - Dating Power and Filipino Women.mp4"
+  ]
+ },
+ {
+  "id": "R025-render",
+  "run": "R025",
+  "stage": "render",
+  "step": "Short 1 - Mas nililigawan ang average-looking - FX",
+  "output": "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Shorts - Bare It All - Better at Loving Than Being Loved/Short 1 - Mas nililigawan ang average-looking - FX.mp4",
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved_captions",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved_captions/clips.json",
+   "--video",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.mp4",
+   "--out",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Shorts - Bare It All - Better at Loving Than Being Loved",
+   "--only",
+   "Short 1 - Mas nililigawan ang average-looking - FX"
+  ]
+ },
+ {
+  "id": "R027-fine",
+  "run": "R027",
+  "stage": "edit",
+  "step": "Fine timings for chosen clip",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions",
+   "--windows",
+   "4124-4176",
+   "--lang",
+   "tl",
+   "--media",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.mp4"
+  ]
+ },
+ {
+  "id": "R029-fine",
+  "run": "R029",
+  "stage": "edit",
+  "step": "Fine timings for chosen clip",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women_captions",
+   "--windows",
+   "4826-4884",
+   "--lang",
+   "en",
+   "--media",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Almost Honest - Dating Power and Filipino Women.mp4"
+  ]
+ },
+ {
+  "id": "R027-render",
+  "run": "R027",
+  "stage": "render",
+  "step": "Short 2 - Kuripot siya sayo - FX",
+  "output": "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Shorts - Talk Sheets - Modern Dating Tips/Short 2 - Kuripot siya sayo - FX.mp4",
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions/clips.json",
+   "--video",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.mp4",
+   "--out",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Shorts - Talk Sheets - Modern Dating Tips",
+   "--only",
+   "Short 2 - Kuripot siya sayo - FX"
+  ]
+ },
+ {
+  "id": "R029-render",
+  "run": "R029",
+  "stage": "render",
+  "step": "Short 3 - Pumili ka ng hindi catch - FX",
+  "output": "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Shorts - Almost Honest - Dating Power and Filipino Women/Short 3 - Pumili ka ng hindi catch - FX.mp4",
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women_captions",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women_captions/clips.json",
+   "--video",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Almost Honest - Dating Power and Filipino Women.mp4",
+   "--out",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Shorts - Almost Honest - Dating Power and Filipino Women",
+   "--only",
+   "Short 3 - Pumili ka ng hindi catch - FX"
+  ]
+ },
+ {
+  "id": "R017-reg-0",
+  "run": "R017",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/regression",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/regression/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-0",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-0",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-1",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R027-render-fix",
+  "run": "R027",
+  "stage": "render",
+  "step": "Short 2 - Kuripot siya sayo - FX (re-render: checklist moved up, camera 0 crop on Coach Vee)",
+  "output": "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Shorts - Talk Sheets - Modern Dating Tips/Short 2 - Kuripot siya sayo - FX.mp4",
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips_captions/clips.json",
+   "--video",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.mp4",
+   "--out",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Shorts - Talk Sheets - Modern Dating Tips",
+   "--only",
+   "Short 2 - Kuripot siya sayo - FX"
+  ]
+ },
+ {
+  "id": "R018-plain-1",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-2",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-2",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-3",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-3",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-4",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-4",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-5",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-5",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-6",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-6",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-7",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-7",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-8",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-8",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-9",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-9",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-10",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-10",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-11",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-11",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-12",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-12",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-13",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-13",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R018-fx-14",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R018-plain-14",
+  "run": "R018",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/endurance",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/endurance/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R020-x264-0",
+  "run": "R020",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_x264",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_x264/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R019-qsv-0",
+  "run": "R019",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {
+   "YTS_ENCODER": "qsv"
+  },
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_qsv",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_qsv/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R020-x264-0",
+  "run": "R020",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_x264",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_x264/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R019-qsv-0",
+  "run": "R019",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {
+   "YTS_ENCODER": "qsv"
+  },
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_qsv",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_qsv/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R020-x264-1",
+  "run": "R020",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_x264",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_x264/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R019-qsv-1",
+  "run": "R019",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {
+   "YTS_ENCODER": "qsv"
+  },
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_qsv",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_qsv/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R020-x264-1",
+  "run": "R020",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_x264",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_x264/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R019-qsv-1",
+  "run": "R019",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {
+   "YTS_ENCODER": "qsv"
+  },
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_qsv",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_qsv/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R020-x264-2",
+  "run": "R020",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_x264",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_x264/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R019-qsv-2",
+  "run": "R019",
+  "stage": "render",
+  "step": "Short 1 - Mas magaling mag-cheat ang babae - FX",
+  "env": {
+   "YTS_ENCODER": "qsv"
+  },
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_qsv",
+   "--only",
+   "Short 1 - Mas magaling mag-cheat ang babae - FX"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_qsv/Short 1 - Mas magaling mag-cheat ang babae - FX.mp4"
+ },
+ {
+  "id": "R020-x264-2",
+  "run": "R020",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {},
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_x264",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_x264/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R019-qsv-2",
+  "run": "R019",
+  "stage": "render",
+  "step": "Short 2 - Nanay ka niya hindi asawa",
+  "env": {
+   "YTS_ENCODER": "qsv"
+  },
+  "cmd": [
+   "yts",
+   "render.py",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut",
+   "S:/yt-shorts/projects/_shorts_work_saw_whut/clips_all.json",
+   "--video",
+   "S:/yt-shorts/projects/Saw Whut Episode.mp4",
+   "--out",
+   "S:/yt-shorts/bench/out/enc_qsv",
+   "--only",
+   "Short 2 - Nanay ka niya hindi asawa"
+  ],
+  "output": "S:/yt-shorts/bench/out/enc_qsv/Short 2 - Nanay ka niya hindi asawa.mp4"
+ },
+ {
+  "id": "R021-tr",
+  "run": "R021",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "env": {},
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/bench/out/whisper_wdef",
+   "--media",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/Love Hacks - Workplace Romance.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R022-tr",
+  "run": "R022",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "env": {
+   "YTS_MAX_TPS": "10"
+  },
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/bench/out/whisper_wtps",
+   "--media",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/Love Hacks - Workplace Romance.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R023-tr",
+  "run": "R023",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "env": {
+   "YTS_MAX_TPS": "10",
+   "YTS_SPLIT30": "1"
+  },
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/bench/out/whisper_wfix",
+   "--media",
+   "S:/yt-shorts/projects/Love Hacks - Workplace Romance/Love Hacks - Workplace Romance.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R024-tr",
+  "run": "R024",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved",
+   "--media",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R024-cam",
+  "run": "R024",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/_shorts_work_bare_it_all_better_at_loving_than_being_loved",
+   "--video",
+   "S:/yt-shorts/projects/Bare It All - Better at Loving Than Being Loved/Bare It All - Better at Loving Than Being Loved.mp4"
+  ]
+ },
+ {
+  "id": "R026-tr",
+  "run": "R026",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips",
+   "--media",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R026-cam",
+  "run": "R026",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/_shorts_work_talk_sheets_modern_dating_tips",
+   "--video",
+   "S:/yt-shorts/projects/Talk Sheets - Modern Dating Tips/Talk Sheets - Modern Dating Tips.mp4"
+  ]
+ },
+ {
+  "id": "R028-tr",
+  "run": "R028",
+  "stage": "analysis",
+  "step": "Transcript (Whisper, full episode)",
+  "cmd": [
+   "yts",
+   "transcribe.py",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women",
+   "--media",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Almost Honest - Dating Power and Filipino Women.mp4",
+   "--lang",
+   "tl"
+  ]
+ },
+ {
+  "id": "R028-cam",
+  "run": "R028",
+  "stage": "analysis",
+  "step": "Camera map",
+  "cmd": [
+   "yts",
+   "shots.py",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/_shorts_work_almost_honest_dating_power_and_filipino_women",
+   "--video",
+   "S:/yt-shorts/projects/Almost Honest - Dating Power and Filipino Women/Almost Honest - Dating Power and Filipino Women.mp4"
+  ]
+ }
+]

@@ -32,3 +32,4 @@ style-library/
 - A preset borrows from 2 or more references, or is clearly changed from one, so no single creator's look is cloned.
 - Coach Vee's brand comes first: premium, warm, intentional. If a reference clashes with that, the card says so.
 - Reference files stay private to the team; they are study material, never posted.
+- **Replicating a reference (Kurt, Dec 16):** the editor must be able to rebuild one reference reel's style closely (pacing, captions, layout, colour, transitions) on Coach Vee's footage. Kurt then puts his own spin on it, and that version becomes the preset. Their footage, words, audio and logo are still never used.
