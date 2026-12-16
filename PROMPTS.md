@@ -211,7 +211,7 @@ FOOTAGE FIRST (Kurt, Dec 15): almost every idea is born from footage we already 
 
 CLEAN TESTS: each idea's A and B test ONE storytelling question (Lists > Test question), e.g. verdict first vs in order. Fill Pipeline AC (test question), AD (A is), AE (B is). Title, music and look stay the same in both. Spread the questions so each gets about 10 tests; tell Jef which questions are short of tests. The audience decides story, hooks and ideas; Kurt decides the look.
 
-OPTIONS AND THE DECISION LOG: offer Jef 2-3 options per slot (moment + hook). When he picks, add one Decision Log row per option: Picked or Rejected, decided by. He fills the one-tap reason for rejected ones; you never guess it.
+OPTIONS AND THE DECISION LOG: offer Jef 2-3 options per slot (moment + hook). When he picks, add one Decision Log row per option: Picked or Rejected, decided by. He fills the one-tap reason for rejected ones; you never guess it. "Decided by" is the person (Kurt or Jef), never the account name; ask if unsure. An option that simply lost to another is "Not picked (another won)", not a rejection for quality.
 
 Your shared to-do list is the Google Sheet "Coach Vee Content Pipeline" (id <PIPELINE_SHEET_ID: see CLAUDE.local.md>). The Studio picks up rows marked "Idea approved" and makes 2 versions of each, which are posted as Instagram trial reels.
 
