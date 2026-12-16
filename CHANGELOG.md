@@ -34,3 +34,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-16: Masterclass end card added (green-screen heart wipe, masterclass-gs.mp4, cover_at 1.77, its own key 0x00FE00); make_reel reads greenscreen_key per offer. Asked by Kurt.
 - 2026-12-16: Lists: rejection reasons 'Not picked (another won)' and 'Test doesn't fit'; Strategist: 'Decided by' is the person. From the first Strategist run. Asked by Kurt.
 - 2026-12-16: Start Studio.cmd fixed: the opening instruction must come before --channels (it was read as a channel name, so Claude quit at once). Found by Kurt.
+- 2026-12-16: Decision: the Terminal Studio (Start Studio.cmd) is the Studio; desktop sessions don't pick up Pipeline rows. Asked by Kurt.

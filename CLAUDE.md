@@ -37,6 +37,7 @@ Footage first, clean tests, logged decisions: `knowledge/learning-design.md` is 
 
 The team runs two Claude seats on one Team plan (`knowledge/two-seat-studio.md`):
 - **Studio** (this project, on the PC): an editing team. You are the Producer; the subagents in `.claude/agents/` do the work (story-editor, finisher, qc-checker, results-analyst, librarian). Shift: 1 PM to 12 AM, started by `Start Studio.cmd` (Prompt 8). It edits 2 versions of every idea, runs QC, sends them to the Telegram group "Coach Vee Edit Room", revises from the replies, logs every version, and pulls trial-reel results.
+- **Which window is the Studio (Kurt, Dec 16):** only the **Terminal Studio**, started by `Start Studio.cmd` (double-click, or run it in the desktop app's Terminal panel), because only it receives Telegram replies. A desktop-app session in this folder (e.g. "Editing Studio") is for working on the system with Kurt: it never picks up Pipeline rows on its own, so two Studios never edit the same job.
 - **Strategist** (Jef's phone, claude.ai project "Coach Vee Strategist"): plans the days, finds trends, writes ideas into the Pipeline.
 - Shared to-do list: Google Sheet **"Coach Vee Content Pipeline"**, id `<PIPELINE_SHEET_ID: see CLAUDE.local.md>`.
 - Gates: Jef or Kurt approves ideas and first cuts; **only Kurt gives the final approval**. Nothing is posted by Claude.

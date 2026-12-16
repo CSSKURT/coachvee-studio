@@ -148,3 +148,6 @@ Build them one at a time, as the vision says.
 - To add Jef: `/telegram:access policy pairing`, Jef DMs the bot "hi", `/telegram:access pair <code>`, then `/telegram:access policy allowlist`.
 - **Group privacy is OFF** in @BotFather (/setprivacy → Disable), or the bot never sees group messages. After changing it, remove and re-add the bot to the group. The Studio still only acts on @mentions/replies, and only from people in the group's allowFrom (Kurt now; add Jef's ID).
 - Quirk: on first start the plugin may show ✗ in `/mcp`. Choose Reconnect. Changes made with `/telegram:access` need a restart of the Studio to take effect in the group.
+
+## Which window is the Studio (Dec 16, 2026)
+Kurt chose the **Terminal Studio**: `Start Studio.cmd` (Claude Code CLI with `--channels plugin:telegram@...`). It is the only window that receives Telegram replies, so it runs the Pipeline. Desktop-app sessions in this folder are for system work and never start Pipeline jobs by themselves. The launcher needs the opening instruction before `--channels` (fixed Dec 16).
