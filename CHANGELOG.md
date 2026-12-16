@@ -36,3 +36,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-16: Start Studio.cmd fixed: the opening instruction must come before --channels (it was read as a channel name, so Claude quit at once). Found by Kurt.
 - 2026-12-16: Decision: the Terminal Studio (Start Studio.cmd) is the Studio; desktop sessions don't pick up Pipeline rows. Asked by Kurt.
 - 2026-12-16: Found: a desktop session's Telegram bot was swallowing group replies. Rule: one bot at a time. Found by Kurt.
+- 2026-12-16: Offers with only a green-screen hearts card (Masterclass) now render: make_reel and make_filler use the hearts card alone when the plain card is missing; filler reels get the hearts wipe, music under the card, and the music start time. Asked by Kurt (Telegram, option 2).

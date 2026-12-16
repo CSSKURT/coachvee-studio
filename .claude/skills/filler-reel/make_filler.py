@@ -132,8 +132,8 @@ def build(r, out_dir, label):
         fc.append("[ca]loudnorm=I=-14:TP=-1.5:LRA=11[oa]"); amap = "[oa]"
     elif isinstance(audio, dict) and audio.get("music"):
         cmd += ["-i", audio["music"]]
-        vol = float(audio.get("volume", 0.6))
-        fc.append(f"[{n}:a]atrim=0:{dur:.3f},volume={vol},afade=t=out:st={max(0, dur - 1):.3f}:d=1,aresample=48000[oa]"); amap = "[oa]"
+        vol = float(audio.get("volume", 0.6)); ms = float(audio.get("start", 0))
+        fc.append(f"[{n}:a]atrim={ms:.3f}:{ms + dur:.3f},asetpts=PTS-STARTPTS,volume={vol},afade=t=out:st={max(0, dur - 1):.3f}:d=1,aresample=48000[oa]"); amap = "[oa]"
     else:  # "mute": silent track (Instagram audio gets added in the app when posting)
         cmd += ["-f", "lavfi", "-t", f"{dur:.3f}", "-i", "anullsrc=r=48000:cl=stereo"]; amap = f"{n}:a"
     cmd += ["-filter_complex", ";".join(fc), "-map", "[ov]", "-map", amap,
@@ -146,7 +146,10 @@ def build(r, out_dir, label):
     subprocess.run(cmd, check=True)
     total = dur
     if card:
-        total = add_endcard(body, card, dur, of, float(st.get("endcard_fade", 0.4)))
+        if isinstance(card, dict):   # hearts green-screen card (offer has no plain card)
+            total = add_hearts(body, card, dur, of, audio)
+        else:
+            total = add_endcard(body, card, dur, of, float(st.get("endcard_fade", 0.4)))
         os.remove(body)
     print(f"OK {label}: {total:.1f}s ({dur:.1f}s + end card '{offer}'), style '{r['style']}', {n} camera run(s) -> {of}"
           if card else f"OK {label}: {dur:.1f}s, style '{r['style']}', {n} camera run(s), NO end card (recipe has no offer) -> {of}")
@@ -159,10 +162,42 @@ def endcard_for(offer):
     offers = json.load(open(os.path.join(HERE, "..", "talking-reel", "offers.json"), encoding="utf-8"))
     if offer not in offers["offers"]:
         sys.exit(f"STOP: unknown offer '{offer}'. Known: {', '.join(offers['offers'])}")
-    path = os.path.join(offers["brand_kit"], offers["offers"][offer]["endcard"])
-    if not os.path.exists(path):
-        sys.exit(f"STOP: no end card for '{offer}' at {path}. Ask Kurt to add it to Drive 4 BRAND KIT/End cards.")
-    return path
+    o = offers["offers"][offer]
+    path = os.path.join(offers["brand_kit"], o["endcard"])
+    if os.path.exists(path):
+        return path
+    gs = os.path.join(offers["brand_kit"], o["transition"]) if o.get("transition") else None
+    if gs and os.path.exists(gs):   # the hearts card alone is enough when the offer has one (Kurt, Dec 16)
+        return {"path": gs, "cover": float(o.get("cover_at", 1.43)),
+                "key": o.get("greenscreen_key", offers.get("greenscreen_key", "0x00B040"))}
+    sys.exit(f"STOP: no end card for '{offer}' at {path}. Ask Kurt to add it to Drive 4 BRAND KIT/End cards.")
+
+
+def add_hearts(body, card, dur, out, audio, hs=0.75):
+    """Hearts green-screen card keyed over the last frame (wipe sped up like the talking reels), then the card plays out.
+    Music keeps playing under the card; otherwise the body's sound is padded with silence. Loudness -14 LUFS."""
+    gd = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", card["path"]],
+                              capture_output=True, text=True).stdout.strip())
+    cover = card["cover"]; cov = cover * hs; t0 = max(0.0, dur - cov); total = t0 + cov + (gd - cover)
+    cmd = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", body, "-i", card["path"]]
+    fc = (f"[0:v]fps={FPS},settb=AVTB,format=yuv420p,tpad=stop_mode=clone:stop_duration={total - dur + 0.1:.3f}[tp];"
+          f"[1:v]scale={W}:{H},fps={FPS},setsar=1,format=yuv420p,split[g1][g2];"
+          f"[g1]trim=end={cover:.3f},setpts=(PTS-STARTPTS)*{hs}[gw];[g2]trim=start={cover:.3f},setpts=PTS-STARTPTS[gr];"
+          f"[gw][gr]concat=n=2:v=1:a=0,fps={FPS},chromakey={card['key']}:0.14:0.04,format=gbrap,despill=type=green:mix=0.5,"
+          f"format=yuva420p,setpts=PTS+{t0:.3f}/TB[gk];"
+          f"[tp][gk]overlay=eof_action=pass:format=auto,trim=end={total:.3f},format=yuv420p[v];")
+    if isinstance(audio, dict) and audio.get("music"):
+        ms = float(audio.get("start", 0)); vol = float(audio.get("volume", 0.6))
+        cmd += ["-i", audio["music"]]
+        fc += (f"[2:a]atrim={ms:.3f}:{ms + total:.3f},asetpts=PTS-STARTPTS,volume={vol},"
+               f"afade=t=out:st={max(0, total - 1.5):.3f}:d=1.5,aresample=48000,aformat=channel_layouts=stereo[m];")
+    else:
+        fc += f"[0:a]aresample=48000,aformat=channel_layouts=stereo,apad=whole_dur={total:.3f}[m];"
+    fc += "[m]loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000[a]"
+    cmd += ["-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+            "-c:a", "aac", "-b:a", "192k", "-t", f"{total:.3f}", "-movflags", "+faststart", out]
+    subprocess.run(cmd, check=True)
+    return total
 
 
 def add_endcard(body, card, dur, out, fd):

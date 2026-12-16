@@ -44,11 +44,10 @@ def load_style(name, over):
 offer = R.get("offer")
 if offer not in OFF["offers"]: sys.exit(f"STOP: offer '{offer}' is not in offers.json. One idea = one offer.")
 ENDCARD = os.path.join(OFF["brand_kit"], OFF["offers"][offer]["endcard"])
-if not os.path.exists(ENDCARD):
-    sys.exit(f"STOP: no end card for '{offer}'. Put it at {ENDCARD} (from Drive: 4 BRAND KIT/End cards). Never swap in another offer's card.")
-
 GS = OFF["offers"][offer].get("transition"); GS = os.path.join(OFF["brand_kit"], GS) if GS else None
 if GS and not os.path.exists(GS): GS = None
+if not GS and not os.path.exists(ENDCARD):   # the hearts card alone is enough when the offer has one (Kurt, Dec 16)
+    sys.exit(f"STOP: no end card for '{offer}'. Put it at {ENDCARD} (from Drive: 4 BRAND KIT/End cards). Never swap in another offer's card.")
 COVER = OFF["offers"][offer].get("cover_at", 1.43); GKEY = OFF["offers"][offer].get("greenscreen_key", OFF.get("greenscreen_key", "0x00B040"))
 
 SRC = R["source"]; SW, SH, SDUR = probe(SRC)
