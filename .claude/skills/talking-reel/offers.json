@@ -34,9 +34,12 @@
     "masterclass": {
       "name": "Masterclass",
       "link": "www.matchmakingmanila.com/masterclass",
-      "endcard": "masterclass.mp4"
+      "endcard": "masterclass.mp4",
+      "transition": "masterclass-gs.mp4",
+      "cover_at": 1.77,
+      "greenscreen_key": "0x00FE00"
     }
   },
-  "_transition": "Green-screen versions (heart wipe over green, then the card), from Kurt's EDITOR | SEM assets. 'cover_at' = when the hearts fully cover the frame. Used instead of 'endcard' when present.",
+  "_transition": "Green-screen versions (heart wipe over green, then the card), from Kurt's EDITOR | SEM assets. 'cover_at' = when the hearts fully cover the frame. 'greenscreen_key' per offer overrides the default below (the Masterclass card uses a brighter green). Used instead of 'endcard' when present.",
   "greenscreen_key": "0x00B040"
 }

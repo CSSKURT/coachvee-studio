@@ -49,7 +49,7 @@ if not os.path.exists(ENDCARD):
 
 GS = OFF["offers"][offer].get("transition"); GS = os.path.join(OFF["brand_kit"], GS) if GS else None
 if GS and not os.path.exists(GS): GS = None
-COVER = OFF["offers"][offer].get("cover_at", 1.43); GKEY = OFF.get("greenscreen_key", "0x00B040")
+COVER = OFF["offers"][offer].get("cover_at", 1.43); GKEY = OFF["offers"][offer].get("greenscreen_key", OFF.get("greenscreen_key", "0x00B040"))
 
 SRC = R["source"]; SW, SH, SDUR = probe(SRC)
 
