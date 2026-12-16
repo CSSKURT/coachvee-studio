@@ -151,3 +151,4 @@ Build them one at a time, as the vision says.
 
 ## Which window is the Studio (Dec 16, 2026)
 Kurt chose the **Terminal Studio**: `Start Studio.cmd` (Claude Code CLI with `--channels plugin:telegram@...`). It is the only window that receives Telegram replies, so it runs the Pipeline. Desktop-app sessions in this folder are for system work and never start Pipeline jobs by themselves. The launcher needs the opening instruction before `--channels` (fixed Dec 16).
+**Only one bot at a time (Dec 16):** the Telegram plugin starts a bot in *every* Claude window opened in this folder, including desktop-app sessions. Telegram gives each message to only one of them, so a desktop session can silently swallow replies meant for the Terminal Studio (happened Dec 16, 10:06). While the Terminal Studio runs, don't open other Claude sessions in this folder, or stop their `bun server.ts` process. Check: `bot.pid` in ~/.claude/channels/telegram should match the Terminal Studio's bot.
