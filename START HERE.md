@@ -64,7 +64,7 @@ The Studio is told not to overbuild: it must ask you before adding any new tool,
 | Drive repository + naming | **Ready**: "Coach Vee Content" with all folders and the naming guide. Share it with Jef and Coach Vee. |
 | Sheet: virality scores, Trial Results | **Ready** (new columns X–AB, new tab) |
 | End cards | Strategic Consultation, Baby Girl and Masterclass are ready. FFA, ABC and Matchmaking Consultation are **missing**: export them into Drive `4 BRAND KIT/End cards`. |
-| Review loop in Telegram | **Works** (Dec 16), with one Claude window open in this folder at a time. |
+| Review loop in Telegram | **Works** (Dec 16). Other Claude windows can stay open in this folder. |
 | Carousels / statics, trend reels | Not built yet |
 | Coach Vee Brain, analytics learning, trend scans, style library | Planned: one per week after setup (Setup Part E) |
 
