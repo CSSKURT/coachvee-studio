@@ -30,3 +30,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-15: SETUP GUIDE: migration checklist for the two new accounts + tonight's Telegram lessons. Asked by Kurt.
 - 2026-12-15: Prompt 9 part 1: Story editor scores every clip's claims (claims.json, score in recipe), QC checks claim risk flags. Tested on DRY-0001. Asked by Kurt.
 - 2026-12-15: New learning design (footage first, clean one-question A/B tests, Decision Log, Needs filming, free analytics): knowledge/learning-design.md, librarian agent, Sheet tabs Footage Library + Decision Log, Pipeline AC-AE, Trial Results S-U, Lists M-O, Drive 6 TRANSCRIPTS; agents, prompts, skills, guides updated. Asked by Kurt.
+- 2026-12-16: First librarian run (2 client talks, 1 interview, 1 B-roll) into Footage Library + 6 TRANSCRIPTS; librarian.md gets HDR decode, type-check, speaker and VERIFY lessons. Asked by Kurt.

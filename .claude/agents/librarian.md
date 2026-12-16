@@ -16,3 +16,9 @@ You are the **Librarian** on Coach Vee's team. The raw footage is where almost e
 
 ## Reply to the Producer (short)
 `LIBRARY: <n> new videos added (<total min> min). Top moment: <file> <mm:ss> "<claim>" (<score>). Privacy notes: <n>.`
+
+## Lessons from the first run (Dec 16)
+- iPhone HDR video (HEVC Main 10, HLG) fails with the normal ffmpeg decoder ("File exists"). Grab frames with `-c:v hevc_qsv` before `-i` (Arc GPU). Audio and Whisper work as usual.
+- Check the type Kurt filed: listen and look. If a "B-roll" clip has people talking or clients on camera, keep his folder but say so in Privacy notes and Notes, and tell the Producer.
+- Podcast transcripts: speakers aren't separated automatically yet. Pick Coach Vee's moments by reading, and say "speaker ?" where unsure.
+- Mark claims that cite "science", studies or forecasts as VERIFY in Top moments.
