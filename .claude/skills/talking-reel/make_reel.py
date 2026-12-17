@@ -80,6 +80,7 @@ def cut_words(c):
     return [w for w in WORDS if c["s"] - 0.05 <= (w[1] + w[2]) / 2 <= c["e"] + 0.05]
 def snap(c, breath=0.35):
     """Snap a cut to word edges so no word is chopped, and let the last word breathe (up to the next spoken word)."""
+    if c.get("exact"): return c["s"], c["e"]   # cut exactly here (e.g. Whisper places a word late, or a host's voice sits right after)
     ws = cut_words(c)
     if not ws: return c["s"], c["e"]
     prv = [w for w in WORDS if w[2] <= ws[0][1] - 0.01]; nxt = [w for w in WORDS if w[1] >= ws[-1][2] + 0.01]
@@ -123,7 +124,8 @@ def timed_pairs(c, s0):
     """"en" as [[spoken phrase, English], ...] (Kurt, Dec 18: timed to the phrase, contextual translation).
     Each English phrase starts on the first word of its spoken phrase and ends with it. A phrase spoken in
     English (same words) keeps her exact word timings."""
-    pairs = c["en"]; tt = timed_tokens({**c, "text": " ".join(p[0] for p in pairs)}, s0); out, k = [], 0
+    split = lambda x: re.sub(r"(\w)-(\w)", r"\1 -\2", x)   # Whisper hears "nag-iba" as "nag" + "-iba"
+    pairs = [(split(a), b) for a, b in c["en"]]; tt = timed_tokens({**c, "text": " ".join(p[0] for p in pairs)}, s0); out, k = [], 0
     for src, en in pairs:
         n = len(tokens(src)); seg = tt[k:k + n]; k += n; et = tokens(en)
         if not seg or not et: continue
@@ -146,15 +148,15 @@ def chunks(tt, cap):
     comma = lambda w: re.search(r",[\"']?$", w) is not None
     for j, tok in enumerate(tt):
         if cur and full(cur + [tok]):
-            carry = []
-            while len(cur) > 1 and norm(cur[-1][0]) in weak: carry.insert(0, cur.pop())
-            # the rest of this phrase (up to its comma/full stop): if it would be one lonely word, take a word down with it
             k = j
             while k < len(tt) and not (ends(tt[k][0]) or comma(tt[k][0])): k += 1
-            if k == j and len(cur) > 1 and not full([cur[-1]] + carry + tt[j:k + 1]): carry.insert(0, cur.pop())
-            while len(cur) > 1 and norm(cur[-1][0]) in weak: carry.insert(0, cur.pop())
-            out.append(cur); cur = carry
-            while len(cur) > 1 and full(cur + [tok]): out.append(cur[:1]); cur = cur[1:]
+            def cost(b):   # where to end this line: never on a lead-in word, never 1 word alone, keep the rest of the phrase together
+                line, rest = cur[:b], cur[b:] + [tok]
+                return ((10 if norm(line[-1][0]) in weak else 0) + (6 if len(line) == 1 else 0) + (8 if full(rest) else 0)
+                        + (5 if len(cur[b:] + tt[j:k + 1]) == 1 else 0) + 0.5 * (len(cur) - b))
+            b = min(range(1, len(cur) + 1), key=cost)
+            out.append(cur[:b]); cur = cur[b:]
+            if cur and full(cur + [tok]): out.append(cur); cur = []
         cur.append(tok)
         if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or (len(tok) > 4 and tok[4]): out.append(cur); cur = []
     if cur: out.append(cur)
