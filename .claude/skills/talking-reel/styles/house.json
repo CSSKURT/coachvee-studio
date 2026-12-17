@@ -169,7 +169,7 @@
   "_enhance": "Subtle upscale (Kurt, Dec 18): every frame is resized from the source with Lanczos (sub-pixel, no wobble), then a light denoise (hqdn3d) and contrast-adaptive sharpening (cas).",
   "flash_max": 0.5,
   "scene_threshold": 0.25,
-  "_flash": "Kurt, Dec 18: no split-second of another camera angle at a cut, no frozen picture, and no visible slow-down. If the camera leaves her while she is still talking, her picture is stretched over the whole cut (min_speed 0.93 = at most 7% slower, invisible) so her word lands on her face. If the camera leaves her during the breath after a line, the cut ends there (no cutaway). No shot is ever used twice.",
+  "_flash": "Kurt, Dec 18: no split-second of another camera angle at a cut, no frozen picture, and no visible slow-down. If the camera leaves her while she is still talking, her picture is stretched over the whole cut (min_speed 0.90 = at most 10% slower, invisible) so her word lands on her face. If the camera leaves her during the breath after a line, the cut ends there (no cutaway). No shot is ever used twice.",
   "mix": {
     "music": 0.12,
     "outro": 0.35,

@@ -1,0 +1,40 @@
+{
+  "_about": "Trial run 1 (J0003, Dec 18 2026). Coach Vee's public podcast guest spot. Boxes are in 1080x1920 frame pixels.",
+  "root": "S:/yt-shorts/review/J0003",
+  "shots": [
+    {"out": "../images/01-before-after.jpg", "title": "One moment, three stages: raw footage → first cut → after Kurt's notes", "scale": 0.45,
+     "panels": [
+      {"label": "1. Raw podcast footage", "video": "source-preqc.mp4", "t": 50.3, "boxes": [
+        {"box": [30, 1770, 1050, 1910], "note": "The podcast's website link is burned into the footage."},
+        {"box": [200, 330, 880, 1000], "note": "Flat colour straight from the camera."}]},
+      {"label": "2. First cut (round 1)", "video": "J0003 v1A.mp4", "t": 1.6, "boxes": [
+        {"box": [90, 90, 990, 330], "note": "Cream title didn't match the scene's colours, and had no supporting line."},
+        {"box": [300, 1020, 790, 1190], "note": "Two caption lines at once, with 'do' left hanging at the end."},
+        {"box": [30, 1770, 1050, 1910], "note": "Website link still visible."}]},
+      {"label": "3. Final (round 2, approved look)", "video": "J0003 v2A.mp4", "t": 2.4, "boxes": [
+        {"box": [90, 90, 990, 420], "note": "Brand-red title behind her head, plus a script line 2 that supports it."},
+        {"box": [290, 1090, 800, 1230], "note": "One caption line at a time, key word in red italics, timed to her voice."},
+        {"box": [30, 1640, 1050, 1910], "note": "Link cropped out. Natural 'red pop' grade, very subtle vignette, light sharpen."}]}
+     ]},
+    {"out": "../images/02-captions.jpg", "title": "Captions: one line at a time, never ending on a lead-in word", "scale": 0.36,
+     "panels": [
+      {"label": "Round 1", "video": "J0003 v1A.mp4", "t": 1.6, "boxes": [
+        {"box": [300, 1020, 790, 1190], "note": "Before: 'My professional advice: do' (two lines, 'do' left alone)."}]},
+      {"label": "Final, 1.3 s", "video": "J0003 v2A.mp4", "t": 1.3, "boxes": [
+        {"box": [220, 1100, 860, 1220], "note": "'My professional advice is,'"}]},
+      {"label": "Final, 2.0 s", "video": "J0003 v2A.mp4", "t": 2.0, "boxes": [
+        {"box": [300, 1100, 780, 1220], "note": "'do not bet' (the 'do' moved to the next line)"}]},
+      {"label": "Final, 2.4 s", "video": "J0003 v2A.mp4", "t": 2.4, "boxes": [
+        {"box": [290, 1090, 800, 1230], "note": "'on the potential.' with the key word in red."}]}
+     ]},
+    {"out": "../images/03-ending.jpg", "title": "The ending: hearts play ON TOP of her last sentence, then the offer card", "scale": 0.4,
+     "panels": [
+      {"label": "32.5 s", "video": "J0003 v2A.mp4", "t": 32.5, "boxes": [
+        {"box": [230, 1080, 870, 1230], "note": "She is still saying 'And same goes for girls.' as the hearts sweep in."}]},
+      {"label": "32.95 s", "video": "J0003 v2A.mp4", "t": 32.95, "boxes": [
+        {"box": [40, 40, 1040, 1880], "note": "Her last word ends at 33.02 s; the hearts fully cover 0.15 s later. Nothing is added after her sentence."}]},
+      {"label": "34.5 s", "video": "J0003 v2A.mp4", "t": 34.5, "boxes": [
+        {"box": [100, 560, 980, 1080], "note": "The idea's one offer, with its own end card (here: the Masterclass)."}]}
+     ]}
+  ]
+}
