@@ -87,6 +87,7 @@ Every setting has **one home**. When Kurt or Jef asks for a change, change it th
 | What the Strategist (Jef's seat) does | Its project instructions in claude.ai (copy in `PROMPTS.md`) |
 | Facts about Coach Vee, voice, offers | The Coach Vee Brain (until it exists: `knowledge/coach-vee-brand.md`) |
 | Quality checklist | `knowledge/engine-and-qc.md` |
+| The record of Kurt's look notes (his words, what changed, where) | `knowledge/style-log.md`: add a row for every look note, with the change |
 
 After any change to how the system works (not routine job files):
 1. Add one line to `CHANGELOG.md`: date, what changed, why, who asked.

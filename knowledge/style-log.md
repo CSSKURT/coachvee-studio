@@ -1,0 +1,31 @@
+# Kurt's style log: every note, what it changed, where it lives now
+
+Kurt is the director of the look. This file records **every look note he gives, in his own words**, with what was changed and which setting now holds it. It is the trail another editor (person or AI) can learn Kurt's taste from, and the source for the shareable style package.
+
+How to use it:
+- Add a row for every look note, the same day, before or with the change. Quote Kurt exactly; add a short "why" only if he gave one.
+- "Where it lives" names the one home of the setting (see CLAUDE.md "How changes work"). A note about one video only says "J00xx recipe".
+- Story notes (hook, order, which lines) are not look notes; they go to the Review Log and the learning design.
+- The current look itself lives in the style files: talking reels `.claude/skills/talking-reel/styles/house.json`, filler reels `.claude/skills/filler-reel/styles/<name>.json`. Kurt's quality bar: `knowledge/editing-team-plan.md` ("First approved reel").
+
+## Where the house look came from (before this log)
+- Dec 13: measured from Kurt's own finals OUTPUT417-446 and his Katana Lab chat (`editing-team-plan.md` section 2).
+- Dec 15: J0002, three rounds of Kurt's notes, summarised below from CHANGELOG (his exact words weren't kept then).
+
+| Date | Job | Kurt's note (summary, Dec 15) | What changed | Where it lives now |
+|---|---|---|---|---|
+| Dec 15 | J0002 r1 | Client voice sounded male | Picked voice sample 2: pitch 1.07, formants kept | house.json `client_voice` |
+| Dec 15 | J0002 r1 | Title behind her head; heavier title font; bigger captions | MediaPipe cut-out title, Bodoni Moda Black Display | house.json `title` |
+| Dec 15 | J0002 r1 | Music under every reel; final reels 59 s or less | Music bed ducked under speech; 59 s cap | recipe `music`; talking-reel make_reel.py |
+| Dec 15 | J0002 r2 | Fonts from Kurt's 3 edits; English subtitles; music through the outro | Montserrat captions + red heavy italic key words; `en` per cut | house.json `caption` |
+| Dec 15 | J0002 r2 | Hearts outro; captions as whole sentences; title size he picked | Green-screen hearts keyed over the end, faster (0.75) | house.json `heart_*`, offers.json |
+| Dec 15 | J0002 r2 | Cuts clipped her words; captions overlapped | 0.35 s breath at cuts; slide-fade-up captions | house.json `breath`, `caption.slide` |
+| Dec 15 | J0002 r3 | Caption lines spacing | Tight even leading 1.08, key words 80 | house.json `caption.leading`, `key_size` |
+| Dec 15 | J0002 | Approved v2A and v2B | | |
+
+## Log (from Dec 18, Kurt's exact words)
+
+| Date | Job | Kurt's note (exact words) | What changed | Where it lives now |
+|---|---|---|---|---|
+| Dec 16 | all | "I still want to tweak how the final reels look moving forward" / to change: "Colour and ending" | Waiting for his details | |
+| Dec 16 | all | "I also want to add reference reels it would take from, the editor will need to be able to replicate reference reels and I will be the one to put a spin on those reels" | Replication rule added | style-library/README.md |
