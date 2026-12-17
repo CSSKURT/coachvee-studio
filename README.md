@@ -45,21 +45,21 @@ The full story of the first trial run, including the mistakes, is in **[handoff/
 ## 2. How everything flows
 
 ```mermaid
-flowchart TD
-    A["🎥 Raw footage<br/>uploaded to Google Drive<br/>(1 RAW folder)"] --> B["📚 Librarian (AI)<br/>transcribes it, lists the best moments<br/>→ Footage Library tab"]
-    B --> C["🧠 Content Strategist (AI, Jef's phone)<br/>writes ideas: hook, title, caption,<br/>offer, one test question"]
-    C --> D{"✅ Gate 1<br/>Jef or Kurt<br/>approves the idea"}
-    D --> E["✂️ Story editor (AI)<br/>picks the lines, writes 2 versions<br/>(A and B) in a recipe file"]
-    E --> F["🎨 Finisher (AI)<br/>renders in Kurt's house style:<br/>title, captions, grade, zooms, music, end card"]
-    F --> G["🔍 QC checker (AI)<br/>checks every frame, the sound, captions,<br/>privacy and the end card"]
+flowchart LR
+    A["🎥 Raw footage<br/>to Google Drive"] --> B["📚 Librarian (AI)<br/>transcript +<br/>best moments"]
+    B --> C["🧠 Strategist (AI)<br/>writes the ideas"]
+    C --> D{"✅ Gate 1<br/>Jef or Kurt<br/>OK the idea"}
+    D --> E["✂️ Story editor (AI)<br/>versions A + B"]
+    E --> F["🎨 Finisher (AI)<br/>Kurt's house style"]
+    F --> G["🔍 QC checker (AI)<br/>checks every frame"]
     G -->|fails| F
-    G -->|passes| H["📱 Telegram 'Edit Room'<br/>Kurt and Jef watch A and B"]
-    H -->|"notes ('title too small')"| I["📝 Style log<br/>note saved in Kurt's words,<br/>setting changed in ONE place"]
+    G --> H["📱 Telegram<br/>Kurt + Jef review"]
+    H -->|notes| I["📝 Style log<br/>note → one setting"]
     I --> F
-    H --> J{"✅ Gate 3<br/>Kurt only:<br/>final approval"}
-    J --> K["📤 A person posts both<br/>as Instagram trial reels<br/>(Claude never posts)"]
-    K --> L["📊 Results analyst (AI)<br/>pulls the numbers 2–3 days later,<br/>suggests the winner"]
-    L --> C
+    H --> J{"✅ Gate 3<br/>Kurt's final OK"}
+    J --> K["📤 A person posts<br/>trial reels"]
+    K --> L["📊 Results analyst (AI)<br/>picks the winner"]
+    L -.->|lessons| C
 ```
 
 **In plain words:**
