@@ -9,3 +9,6 @@ style-library/references/*
 !style-library/**/.keep
 brain-cache/
 __pycache__/
+
+# Private local values (IDs, logins)
+CLAUDE.local.md
