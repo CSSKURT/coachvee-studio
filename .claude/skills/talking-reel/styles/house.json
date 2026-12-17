@@ -169,7 +169,7 @@
   "_enhance": "Subtle upscale (Kurt, Dec 18): every frame is resized from the source with Lanczos (sub-pixel, no wobble), then a light denoise (hqdn3d) and contrast-adaptive sharpening (cas).",
   "flash_max": 0.5,
   "scene_threshold": 0.25,
-  "_flash": "Kurt, Dec 18: no split-second of the next camera angle at a cut. If the source switches camera within flash_max s of a cut's end (or start), the picture switches there and the next (or previous) cut's picture fills in (J-/L-cut); her audio is never cut. If that's not clean, the last clean frame holds.",
+  "_flash": "Kurt, Dec 18: no split-second of the next camera angle at a cut. If the source switches camera within flash_max s of a cut's end (or start), the picture switches there and the next (or previous) cut's picture fills in (J-/L-cut); her audio is never cut. If that's not clean, her last clean moment plays in gentle slow motion (slow_fill 0.5 = half speed): never a frozen picture while she talks (Kurt, Dec 18). The render log prints PICTURE SLOWED/HELD with times for QC.",
   "mix": {
     "music": 0.12,
     "outro": 0.35,
@@ -177,5 +177,6 @@
     "duck_ratio": 12
   },
   "voice_fx": "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=1.5,equalizer=f=3200:t=q:w=1.2:g=1.5",
-  "_mix": "Kurt, Dec 18: voices clearly above the music. Music bed 0.12 (was 0.22), ducked harder under speech, end-card music 0.35 (was 0.5). Voice: rumble cut, gentle compression, a little presence at 3.2 kHz."
+  "_mix": "Kurt, Dec 18: voices clearly above the music. Music bed 0.12 (was 0.22), ducked harder under speech, end-card music 0.35 (was 0.5). Voice: rumble cut, gentle compression, a little presence at 3.2 kHz.",
+  "slow_fill": 0.5
 }

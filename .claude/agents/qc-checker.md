@@ -18,6 +18,10 @@ Job folder `S:/yt-shorts/review/<Job ID>/` and the round. Read `recipe.json`, `s
 5. **Captions match the audio:** run the words script on the rendered file (`D:/whisper/venv/Scripts/python.exe .claude/skills/talking-reel/words.py <mp4> <tmp.json>`; output `{"words": [[word, start, end, prob], ...]}`) and compare with the recipe's caption text. Small spelling differences are fine; missing or extra phrases are a FAIL. Known false hits, not a FAIL: a one-word scrap at a cut join (Whisper hears the neighbouring word's edge), and invented words over the end-card music. If unsure, ask for one human listen. Also: no cut mid-word.
 6. **Framing and text:** look at the contact sheet, then full-size frames **every 0.5 s while the title is on screen** (titles move) plus the middle and just before the end card: Coach Vee in frame, text never on her face (eyes, brows, forehead; over hair is fine), top 220 px and bottom 20% clear, title and captions readable against the background. The hook lands in the first 1.5 s.
 7. **Clean test:** A and B differ in the row's test question (Pipeline AC-AE), and only in that. Same title, music, style and captions look. FAIL if they don't differ on the question, or if anything else differs (music, title, style) without the question needing it.
+9. **Picture keeps moving and cuts are clean (Kurt, Dec 18):** no frozen picture while she talks, and no split second of another camera angle at any cut.
+   - The render log (or the finisher's report) lists `PICTURE SLOWED/HELD at ...`. A 1-2 frame repeat at a cut join is fine. Anything longer must be slow motion (she still moves), never a still frame: look at frames every 0.1 s across each listed span.
+   - Also check the source itself: `ffmpeg -i <source> -vf freezedetect=n=0.001:d=0.3 -map 0:v -f null -` and FAIL if a frozen stretch falls inside a cut (someone froze or patched the source).
+   - Step through every cut boundary frame by frame (±0.5 s) for a flash of another camera angle.
 8. **Brand:** no prices, guarantees or claims Coach Vee didn't say; Taglish spelled right.
 
 ## Output

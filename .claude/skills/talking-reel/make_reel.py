@@ -384,19 +384,24 @@ def render_video(cuts, timeline, talk, st, wav, out):
     win = [(c["_s"], c["_e"]) for c in cuts]
     clean = lambda a, b: not any(a - fr <= x <= b + fr for x in SC)
     Z = [c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])]) * ZMIN for i, c in enumerate(cuts)]
-    plan_notes = []
+    plan_notes = []; slow = st.get("slow_fill", 0.5)
+    gap_slow = lambda g: g * (1 - slow) / slow   # at speed `slow` (0.5 = half speed), how much clean picture is needed to fill a gap g
     def source_for(i, tau):   # -> (owner cut, source time)
         s, e = win[i]; src = s + tau
         tail = [x for x in SC if e - FL <= x < e and x > s + fr]
         if tail and src >= tail[0] - fr / 2:
             gap = e - tail[0]
             if i + 1 < len(cuts) and clean(win[i + 1][0] - gap, win[i + 1][0]): return i + 1, win[i + 1][0] - (e - src)
-            return i, tail[0] - 1.5 * fr
+        if tail:   # no clean neighbour: never freeze (Kurt, Dec 18) - her last clean moment plays in gentle slow motion up to the camera change
+            a = max(s, tail[0] - gap_slow(e - tail[0]))
+            if src >= a: return i, a + (src - a) * (tail[0] - 1.5 * fr - a) / (e - a)
         head = [x for x in SC if s < x <= s + FL and x < e - fr]
         if head and src < head[-1] + fr / 2:
             gap = head[-1] - s
             if i > 0 and clean(win[i - 1][1], win[i - 1][1] + gap): return i - 1, win[i - 1][1] + tau
-            return i, head[-1] + 1.5 * fr
+        if head:   # no clean neighbour: slow motion from the camera change instead of a frozen frame
+            b = min(e, head[-1] + gap_slow(head[-1] - s))
+            if src < b: return i, head[-1] + 1.5 * fr + (src - s) * (b - head[-1] - 1.5 * fr) / (b - s)
         return i, src
     for i in range(len(cuts)):
         s, e = win[i]
@@ -416,10 +421,12 @@ def render_video(cuts, timeline, talk, st, wav, out):
                             "-r", str(fps), "-i", "-", "-i", wav, "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "14",
                             "-preset", "medium", "-c:a", "pcm_s16le", "-shortest", out], stdin=subprocess.PIPE)
     starts = [int(round(o0 * fps)) for (_, o0, _) in timeline] + [int(round(talk * fps))]
-    fh = st["face_height"]
+    fh = st["face_height"]; rep, last, held = [0], [-1], []
     for i in range(len(cuts)):
         for f in range(starts[i], starts[i + 1]):
             j, src = source_for(i, (f - starts[i]) * fr)
+            idx = int(round(src * sfps)); rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
+            if rep[0] == 1: held.append(f / fps)
             img = frame(src)
             z = Z[j] * (1 + speed * max(0.0, src - win[j][0]))
             fx, fy = cuts[j].get("face") or cuts[j].get("_face") or FACE
@@ -427,6 +434,12 @@ def render_video(cuts, timeline, talk, st, wav, out):
             k = W / w; M = np.float32([[k, 0, -cx * k], [0, k, -cy * k]])
             enc.stdin.write(cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).tobytes())
     enc.stdin.close(); enc.wait(); cap.release()
+    if held:   # QC reads this: the same source frame shown twice in a row = picture slowed or held while she talks
+        spans = []
+        for t in held:
+            if spans and t - spans[-1][1] < 0.15: spans[-1][1] = t
+            else: spans.append([t, t])
+        print("  PICTURE SLOWED/HELD at " + ", ".join(f"{a:.2f}-{b + 2 / fps:.2f}s" for a, b in spans) + " (check: no frozen picture while she talks)")
 
 # ---------- render one version ----------
 def render(vk, ver):
