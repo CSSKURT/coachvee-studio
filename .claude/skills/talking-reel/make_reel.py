@@ -382,7 +382,7 @@ def clean_source():
         ok, f = cap.read()
         if not ok: break
         g = cv2.cvtColor(cv2.resize(f, (160, 284)), cv2.COLOR_BGR2GRAY).astype(np.int16)
-        if prev is not None: dup += np.abs(g - prev).mean() < 0.6
+        if prev is not None: dup += np.abs(g - prev).mean() < 0.15   # an exact repeat (still moments are rarely this identical)
         prev = g; n += 1
     cap.release()
     if n < 50 or not (0.12 < dup / n < 0.3): return SRC   # no pulldown pattern: use the source as is
@@ -452,7 +452,8 @@ def render_video(cuts, timeline, talk, st, wav, out):
     for i in range(len(cuts)):
         for f in range(starts[i], starts[i + 1]):
             j, src, slow_mo = source_for(i, (f - starts[i]) * fr)
-            idx = int(round(src * sfps)) if not slow_mo else -2 - f; rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
+            idx = int(round(src * sfps)) if not slow_mo else -2 - f
+            if f == starts[i] and not slow_mo and idx == last[0]: src += 1 / sfps; idx += 1   # a cut never opens on the picture the last one ended on; rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
             if rep[0] == 1: held.append(f / fps)
             img = frame(src, slow_mo)
             z = Z[j] * (1 + speed * max(0.0, src - win[j][0]))
