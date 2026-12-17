@@ -32,7 +32,7 @@ First check the offer's end card exists in `S:/yt-shorts/brand-kit/endcards/` (f
    - Recipe fields: `"words"` and `"out_dir"` = the job folder; `"type"` = the brief's type.
    - Title `line1`: type it in capitals.
    - Using the client's voice is optional per version. If a stretch mixes speakers, split it into separate cuts and check a frame for each.
-   - Title: `line1` 2 short caps lines (≤ 6 words, `\n` between), `line2` a lowercase script tag. Never repeat the caption.
+   - Title: `line1` 2 short caps lines (≤ 6 words, `\n` between), `line2` a lowercase script tag. Never repeat the caption. **Always write line2 (Kurt, Dec 18):** it supports the main title's idea (e.g. STOP DATING HIS POTENTIAL / *date who he is today*). For a podcast with a site or logo burned into the bottom, set `"hide_bottom"` (source pixels to keep out of frame) in recipe.json.
    - Revisions: change only what the reviewers asked, bump `"round"` by 1, keep everything else.
 6. **Quick check:** render a fast draft of each version with `--no-retouch` only if you need to hear the cuts (`PYTHONUTF8=1 S:/yt-shorts/venv/Scripts/python.exe .claude/skills/talking-reel/make_reel.py <recipe> --only A --no-retouch`). Delete draft files afterwards; the Finisher makes the real ones.
 7. **Write `story-notes.md`** in the job folder: speaker check result, what you cut for privacy, how A and B differ, and anything unsure.

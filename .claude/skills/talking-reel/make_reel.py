@@ -51,6 +51,8 @@ if not GS and not os.path.exists(ENDCARD):   # the hearts card alone is enough w
 COVER = OFF["offers"][offer].get("cover_at", 1.43); GKEY = OFF["offers"][offer].get("greenscreen_key", OFF.get("greenscreen_key", "0x00B040"))
 
 SRC = R["source"]; SW, SH, SDUR = probe(SRC)
+HIDE = R.get("hide_bottom", 0)   # source rows at the bottom never shown (e.g. a podcast's website watermark, Kurt Dec 18)
+ZMIN = SH / (SH - HIDE) * 1.005 if HIDE else 1.0   # every zoom is scaled up just enough to keep those rows out
 
 # ---------- face position (for punch-ins) ----------
 def face_center():
@@ -118,12 +120,26 @@ def timed_en(cut, s0):
     return out
 
 def chunks(tt, cap):
-    out, cur = [], []
-    for tok in tt:
+    """Captions, one line at a time (Kurt, Dec 18). A line ends at a sentence mark, at a comma (if it has 2+ words),
+    or when the next word would not fit. It never ends on a word that leads into the next one ("do", "the", "not":
+    cap['no_end_words']), and never leaves one word alone before a comma or full stop: those words move down."""
+    weak = set(cap.get("no_end_words", [])); out, cur = [], []
+    full = lambda g: len(g) > cap["max_words"] or len(" ".join(x[0] for x in g)) > cap["max_chars"]
+    ends = lambda w: re.search(r"[.?!:;][\"']?$", w) is not None
+    comma = lambda w: re.search(r",[\"']?$", w) is not None
+    for j, tok in enumerate(tt):
+        if cur and full(cur + [tok]):
+            carry = []
+            while len(cur) > 1 and norm(cur[-1][0]) in weak: carry.insert(0, cur.pop())
+            # the rest of this phrase (up to its comma/full stop): if it would be one lonely word, take a word down with it
+            k = j
+            while k < len(tt) and not (ends(tt[k][0]) or comma(tt[k][0])): k += 1
+            if k == j and len(cur) > 1 and not full([cur[-1]] + carry + tt[j:k + 1]): carry.insert(0, cur.pop())
+            while len(cur) > 1 and norm(cur[-1][0]) in weak: carry.insert(0, cur.pop())
+            out.append(cur); cur = carry
+            while len(cur) > 1 and full(cur + [tok]): out.append(cur[:1]); cur = cur[1:]
         cur.append(tok)
-        chars = len(" ".join(x[0] for x in cur))
-        if len(cur) >= cap["max_words"] or chars >= cap["max_chars"] or re.search(r"[.,?!]$", tok[0]):
-            out.append(cur); cur = []
+        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1): out.append(cur); cur = []
     if cur: out.append(cur)
     return out
 
@@ -177,7 +193,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 def ts(x):
     x = max(0, x); return f"{int(x//3600)}:{int(x%3600//60):02d}:{x%60:05.2f}"
 
-def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None):
+def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None, _script_only=False):
     W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
     key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
            f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
@@ -190,14 +206,14 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
     for ci, (cut, o0, s0) in enumerate(tl):
         en = bool(cut.get("en"))
         tt = timed_en(cut, s0) if en else timed_tokens(cut, s0)
-        ch = sentence_chunks(tt) if en else chunks(tt, c)
+        ch = chunks(tt, c) if c.get("one_line", True) or not en else sentence_chunks(tt)
         for i, grp in enumerate(ch):
             a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
-            a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + (0.8 if en else 0.25))
+            a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + (0.5 if en else 0.25))
             if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
             a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut
             if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
-            words = [(w, k) for (w, k, _, _) in grp]; br = two_lines(words) if en else None
+            words = [(w, k) for (w, k, _, _) in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
             # each line is its own event, anchored on its baseline (\\an2): tight, even leading whatever the fonts
             rows = [words[:br], words[br:]] if br else [words]
             lead = int(c["size"] * c.get("leading", 1.08)); base_y = c["y"] + int(c["size"] * 0.45)
@@ -210,6 +226,8 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
                     txt = "{\\shad0}" + txt.replace("{\\r}", "{\\r\\shad0}")
                 ev.append(f"Dialogue: 1,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\an2{mv(W//2, yj)}}}{txt}")
     ti = ver.get("title")
+    if ti and ti.get("line1") and part == "captions" and ti.get("line2") and t.get("line2_front"):   # script line in front of her hair: work out the caps' place, keep only the script
+        return ass_header(st) + "\n".join(ev + [e for e in build_ass(st, ver, [], total, "title", head_top=head_top, _script_only=True).split("\n") if e.startswith("Dialogue: 3")]) + "\n"
     if ti and ti.get("line1") and part != "captions":
         hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)
         y = t["y"]; r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
@@ -218,7 +236,9 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
         fs1 = fit(lines)
         if head_top:   # the caps must be readable in the first 3 s: keep them above her head
             if (len(lines) - 1) * fs1 * t["line_gap"] + fs1 * 0.82 > head_top + 10 - y: y = min(y, 80)   # tight space: go higher first
-            room = head_top + 10 - y; need = lambda ls, f: (len(ls) - 1) * f * t["line_gap"] + f * 0.82
+            room = head_top + 10 - y; caps = lambda ls, f: (len(ls) - 1) * f * t["line_gap"] + f * 0.82
+            r2 = t.get("line2_max_ratio", 0.85) * (0.8 - t["line2_overlap"]) if ti.get("line2") and not t.get("line2_front") else 0   # script line hangs below the caps
+            need = lambda ls, f: caps(ls, f) + f * r2
             if need(lines, fs1) > room and len(lines) > 1 and need([" ".join(lines)], fit([" ".join(lines)])) <= room:
                 lines = [" ".join(lines)]; fs1 = fit(lines)
             while need(lines, fs1) > room and fs1 > 96: fs1 -= 4
@@ -227,7 +247,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
         for j, ln in enumerate(lines):   # one event per line = tight, even stacking
             yj = y + j * gap
             ev.append(f"Dialogue: 2,{ts(0)},{ts(hold)},Title,,0,0,0,,{{\\move({W//2},{yj+r},{W//2},{yj},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs1}}}{ln}")
-        if ti.get("line2"):
+        if ti.get("line2") and (_script_only or not t.get("line2_front") or part == "all"):
             fs2 = fit_size([ti["line2"]], os.path.join(FONTS, t.get("line2_file", "")), t["line2_size"], 100, W, t.get("line2_fit_share", 0.8)) if t.get("line2_file") else t["line2_size"]
             fs2 = max(min(fs2, int(fs1 * t.get("line2_max_ratio", 0.85))), t.get("line2_min", 84))   # script stays the smaller, second voice
             y2 = y + (len(lines) - 1) * gap + int(fs1 * 0.82) - int(fs2 * t["line2_overlap"])
@@ -323,16 +343,22 @@ def render(vk, ver):
     st = load_style(ver.get("style", "house"), ver.get("style_overrides"))
     W, H = st["size"]; fps = st["fps"]
     name = f"{R['job']} v{R.get('round', 1)}{vk}"
-    parts, timeline, o = [], [], 0.0
+    parts, timeline, o = [], [], 0.0; zprev = 0
     vf, af = [], []
     for i, c in enumerate(ver["cuts"]):
         s, e = snap(c, st.get("breath", 0.35)); c["_s"], c["_e"] = s, e; dur = e - s
-        z = c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])])
+        z = c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])]) * ZMIN
         fx, fy = c.get("face") or c.get("_face") or FACE   # per cut, so camera switches still frame the speaker
-        cw, chh = SW / z, SH / z
-        cx = min(max(fx - cw / 2, 0), SW - cw); cy = min(max(fy - chh * st["face_height"], 0), SH - chh)
-        vf.append(f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,crop={cw:.1f}:{chh:.1f}:{cx:.1f}:{cy:.1f},"
-                  f"scale={W}:{H}:flags=lanczos,setsar=1,fps={fps},{st['grade']},format=yuv420p[v{i}]")
+        push = (st.get("zoom_move") or {}).get("push_s", 0)
+        z0 = zprev if (push and i and z > zprev + 1e-3 and not c.get("snap")) else z   # punch-in = eased push from the last framing; zoom-out = hard snap
+        zprev = z
+        # supersample 2x, then zoompan: zoom eases z0 -> z over push_s (smoothstep: slow, fast, slow)
+        k = 2; keep = (SH - HIDE) * k; P = max(push, 0.01)
+        ez = f"{z0:.4f}+({z - z0:.4f})*pow(min(1\\,it/{P})\\,2)*(3-2*min(1\\,it/{P}))"
+        ex = f"max(0\\,min({fx * k:.1f}-iw/zoom/2\\,iw-iw/zoom))"
+        ey = f"max(0\\,min({fy * k:.1f}-ih/zoom*{st['face_height']}\\,{keep:.1f}-ih/zoom))"
+        vf.append(f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,fps={fps},scale={SW * k}:{SH * k}:flags=lanczos,"
+                  f"zoompan=z={ez}:x={ex}:y={ey}:d=1:s={W}x{H}:fps={fps},setsar=1,{st['grade']},format=yuv420p[v{i}]")
         voice = ""
         if c.get("speaker") == "client":
             cv = st["client_voice"]; voice = f",rubberband=pitch={cv['pitch']}:formant={cv['formant']}" + (f",{cv['extra']}" if cv.get('extra') else '')
@@ -363,6 +389,7 @@ def render(vk, ver):
         matte = os.path.join(TMP, f"{vk}_matte.mp4"); nm, htop = person_matte(base, matte, tlife, st)
         tassf = os.path.join(TMP, f"{vk}_title.ass"); open(tassf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "title", head_top=htop))
         print(f"  title behind head: matte for {nm} frames, head top at y={htop}")
+        open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions", hold_last=tail, head_top=htop))   # captions (+ script line in front) now that her head is known
     mus = ver.get("music") or R.get("music") or {}
     mfile = music_file(mus.get("file"))
     # audio: talk + end card, cross-faded, then 2-pass loudness to the style target

@@ -42,3 +42,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-16: Private GitHub backup (CSSKURT/coachvee-studio) plus engine-backup/ (launcher, benchmark, custom fonts). Client job folders stay out of it. Asked by Kurt.
 - 2026-12-16: Telegram bot now starts only in the Studio window: plugin off in settings.local.json, switched on by Start Studio.cmd through .claude/studio-settings.json. Desktop sessions no longer swallow replies. Asked by Kurt.
 - 2026-12-18: knowledge/style-log.md: every look note from Kurt in his own words, what changed and where it lives, so his style can be shared later. Asked by Kurt.
+- 2026-12-18: Kurt's J0003 notes: captions one line at a time with no dangling lead-in words; eased 'snappy but smooth' punch-ins (measured from his edit); title always has a supporting script line 2, in front of her hair; podcast watermarks cropped out (hide_bottom). Grade and title colour: 4 options shown, waiting for Kurt. Asked by Kurt.
