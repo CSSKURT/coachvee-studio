@@ -54,3 +54,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-18: No slow motion: invisible stretch (>=93% speed) when the camera leaves her mid-line, quiet moments of her for silent gaps; reels end with a 0.8 s breathing pause before the hearts (hearts no longer start before her last word ends). Asked by Kurt.
 - 2026-12-18: Intentional endings: one unused quiet close shot of her easing down, hearts after a read time based on her last caption line; no shot ever reused; cuts end at a camera change in the breath instead of cutting away. Asked by Kurt.
 - 2026-12-18: Ghost-frame fix (blending never crosses a camera change). Ending back to Kurt's approved rule: hearts over the last sentence, nothing added after; pause/ending-shot code removed. Lessons recorded in style-log.md. Asked by Kurt.
+- 2026-12-18: Hearts timed from her last word: full cover 0.3 s after it, never before her last sentence's shot; her own picture keeps moving under them. Found by QC.

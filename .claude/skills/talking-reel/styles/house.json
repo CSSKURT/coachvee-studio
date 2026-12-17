@@ -157,7 +157,7 @@
   "endcard_fade": 0.4,
   "heart_speed": 0.75,
   "heart_cover_after": 0.3,
-  "_hearts": "End card = the offer's green-screen heart transition, keyed ON TOP of her last sentence (Kurt, Dec 15, confirmed Dec 18: 'just have the outro on top of the last sentence'). Hearts run at heart_speed (0.75 = 25% faster) and sweep in over her last line and its own picture, fully covering as her last breath ends (the cut's 0.35 s breath). Nothing is added after her last sentence: no pause shot, no extra clip, no slow-down.",
+  "_hearts": "End card = the offer's green-screen heart transition, keyed ON TOP of her last sentence (Kurt, Dec 15, confirmed Dec 18: 'just have the outro on top of the last sentence'). Hearts run at heart_speed (0.75 = 25% faster), sweep in over her last line and its own picture, and fully cover heart_cover_after (0.3) s AFTER her last word ends, so the word is never cut off; they never start before her last sentence's own shot. Her picture keeps moving under them. Nothing is added after her last sentence: no pause shot, no extra clip, no slow-down.",
   "breath": 0.35,
   "_caption_lines": "One line at a time, never two (Kurt, Dec 18). A line never ends on a word that leads into the next ('My professional advice: do' is wrong; 'do' starts the next line). no_end_words lists those words, English and Tagalog.",
   "zoom_move": {

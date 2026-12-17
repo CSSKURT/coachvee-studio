@@ -418,7 +418,8 @@ def render_video(cuts, timeline, talk, st, wav, out):
     spoken = lambda a, b: [w for w in WORDS if a - 0.02 <= (w[1] + w[2]) / 2 <= b + 0.02]
     def source_for(i, tau):   # -> (source time, blend)
         s, e = win[i]; src = s + tau; ws = spoken(s, e)
-        if src >= e: return min(e - fr, SDUR - 0.1), False   # (only the 0.1 s safety pad under full hearts)
+        if src >= e:   # under the hearts, after her last breath: her own picture keeps moving if the camera stays on her
+            return (min(src, SDUR - 0.1) if clean(e, src) else e - 3 * fr), False
         tail = [x for x in SC if e - st.get("tail_window", 1.2) <= x < e and x > s + 0.5]
         if tail:   # the camera leaves her before this cut ends
             cpic = tail[0] - 3 * fr; w_end = ws[-1][2] if ws else s
@@ -504,14 +505,20 @@ def render(vk, ver):
          "-map", "[a]", "-c:a", "pcm_s16le", talkwav])
     base = os.path.join(TMP, f"{vk}_base.mov")
     # Ending (Kurt, Dec 18): the hearts play ON TOP of her last sentence, over its own picture; nothing is added after it.
-    pic = o + 0.1
+    last = ver["cuts"][-1]; lw = [w for w in WORDS if last["_s"] - 0.02 <= (w[1] + w[2]) / 2 <= last["_e"] + 0.02]
+    last_word = timeline[-1][1] + ((lw[-1][2] if lw else last["_e"]) - last["_s"])   # when her last word ends, in reel time
+    cov_t = COVER * st.get("heart_speed", 0.75) if GS else 0
+    T_cover = max(o, last_word + st.get("heart_cover_after", 0.3))   # hearts fully cover only after her last word has finished
+    T0e = max(timeline[-1][1], T_cover - cov_t)   # and never start before her last sentence's own shot
+    T_cover = T0e + cov_t
+    pic = max(o, T_cover) + 0.1
     padded = os.path.join(TMP, f"{vk}_talkpad.wav")
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", talkwav, "-af", f"apad=whole_dur={pic:.3f}", padded])
     render_video(ver["cuts"], timeline, pic, st, padded, base)
     talk = o
     if GS:   # hearts transition: keyed over the reel; fully covers heart_cover_after s after her last word
         hs = st.get("heart_speed", 0.75); _, _, gd = probe(GS); cov = COVER * hs
-        if st.get("hearts_cover_at_end"): T0 = talk - cov; tail = 0.0   # hearts sweep in over her last sentence and fully cover as her last breath ends
+        if st.get("hearts_cover_at_end"): T0 = T0e; tail = T0e + cov - talk   # hearts sweep in over her last sentence; fully cover heart_cover_after s after her last word
         else: tail = st.get("heart_cover_after", 0.3); T0 = talk + tail - cov
         total = T0 + cov + (gd - COVER)
     else:
