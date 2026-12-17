@@ -7,13 +7,13 @@
   "fps": 30,
   "zoom_pattern": [
     1.0,
-    1.15
+    1.12
   ],
-  "_zoom": "Punch-ins alternate cut by cut, centred on her face (1.15 = 115%). Since Dec 18 (Kurt: 'snappy but smooth', from his own edit): a punch-in is a quick eased push from the last framing over push_s seconds (slow-fast-slow, like his reference); a zoom-out is a hard snap. A cut with \"snap\": true punches in hard instead.",
+  "_zoom": "Kurt, Dec 18: 'linear and smooth, not going down and then zooming; add momentum, add rhythm'. Every cut pushes in steadily at the same speed (speed = +1.2% per second, no easing, never zooms out inside a cut); cuts alternate wide / close (zoom_pattern, 1.12 = 112%), so the cut itself is the rhythm. His reference edit: hard cuts between angles plus smooth pushes.",
   "face_height": 0.36,
   "_face_height": "Where her eyes sit, as a share of frame height from the top.",
-  "grade": "eq=brightness=0.03:contrast=1.05:saturation=1.08,colorbalance=rm=0.03:bm=-0.02",
-  "_grade": "'Fresh' grade measured from OUTPUT433 vs its raw: a bit brighter, warmer, +5% contrast, +8% saturation. No vignette.",
+  "grade": "eq=contrast=1.10:brightness=0.01:saturation=1.0,colorbalance=rs=-0.03:bs=0.04:rh=0.01:bh=-0.01,vibrance=intensity=0.18:rbal=0.6:gbal=1:bbal=1.4",
+  "_grade": "'Natural red pop' (Kurt picked red pop Dec 18, but skin must stay natural): +10% contrast, cooler shadows so the backdrop deepens, vibrance that boosts the backdrop and wardrobe more than skin (rbal 0.6). Measured on J0003: cheek saturation 26 -> 32 (red pop was 41), dress 47 -> 77. Old 'fresh' grade from OUTPUT433: eq=brightness=0.03:contrast=1.05:saturation=1.08,colorbalance=rm=0.03:bm=-0.02",
   "retouch": {
     "on": true,
     "strength": 0.5,
@@ -120,7 +120,7 @@
     "bold": false,
     "squeeze": 64,
     "spacing": -1,
-    "color": "#EFE2CC",
+    "color": "#D9262E",
     "line_gap": 0.7,
     "line2_font": "Pinyon Script",
     "line2_size": 200,
@@ -147,7 +147,7 @@
     "line2_max_ratio": 0.85,
     "line2_front": true
   },
-  "_title": "Kurt's title look (his 'Her first-date rule: white tablecloth only' edit): line 1 tall condensed serif caps (Bodoni Moda at its heaviest, high-contrast display cut (BodoniModa-BlackDisplay.ttf), squeezed to 80%), line 2 script (Pinyon Script) tucked over its bottom. Cream with a soft dark halo. Sits BEHIND her head: her hair and face are cut out with MediaPipe and laid back on top (behind_head). Fades in and rises, holds 6 s, fades. Since Dec 18 (Kurt: the title 'needs another 2nd line that supports the idea of the main title'): every title has a script line 2, drawn IN FRONT of her hair (line2_front) so the caps can stay big and behind her head.",
+  "_title": "Kurt's title look (his 'Her first-date rule: white tablecloth only' edit): line 1 tall condensed serif caps (Bodoni Moda at its heaviest, high-contrast display cut (BodoniModa-BlackDisplay.ttf), squeezed to 80%), line 2 script (Pinyon Script) tucked over its bottom. Cream with a soft dark halo. Sits BEHIND her head: her hair and face are cut out with MediaPipe and laid back on top (behind_head). Fades in and rises, holds 6 s, fades. Since Dec 18 (Kurt: the title 'needs another 2nd line that supports the idea of the main title'): every title has a script line 2, drawn IN FRONT of her hair (line2_front) so the caps can stay big and behind her head. Dec 18: title caps in brand red #D9262E (from the 'red pop' option Kurt picked), script line stays cream.",
   "client_voice": {
     "pitch": 1.07,
     "formant": "preserved"
@@ -161,6 +161,21 @@
   "breath": 0.35,
   "_caption_lines": "One line at a time, never two (Kurt, Dec 18). A line never ends on a word that leads into the next ('My professional advice: do' is wrong; 'do' starts the next line). no_end_words lists those words, English and Tagalog.",
   "zoom_move": {
-    "push_s": 0.45
-  }
+    "speed": 0.012
+  },
+  "vignette": "vignette=angle=0.32",
+  "_vignette": "Super subtle (Kurt, Dec 18). ffmpeg vignette angle: 0.63 is the default (strong), 0 is none.",
+  "enhance": "hqdn3d=1.2:1.2:3:3,cas=strength=0.5",
+  "_enhance": "Subtle upscale (Kurt, Dec 18): every frame is resized from the source with Lanczos (sub-pixel, no wobble), then a light denoise (hqdn3d) and contrast-adaptive sharpening (cas).",
+  "flash_max": 0.5,
+  "scene_threshold": 0.25,
+  "_flash": "Kurt, Dec 18: no split-second of the next camera angle at a cut. If the source switches camera within flash_max s of a cut's end (or start), the picture switches there and the next (or previous) cut's picture fills in (J-/L-cut); her audio is never cut. If that's not clean, the last clean frame holds.",
+  "mix": {
+    "music": 0.12,
+    "outro": 0.35,
+    "duck_threshold": 0.02,
+    "duck_ratio": 12
+  },
+  "voice_fx": "highpass=f=70,acompressor=threshold=-20dB:ratio=2.5:attack=8:release=150:makeup=1.5,equalizer=f=3200:t=q:w=1.2:g=1.5",
+  "_mix": "Kurt, Dec 18: voices clearly above the music. Music bed 0.12 (was 0.22), ducked harder under speech, end-card music 0.35 (was 0.5). Voice: rumble cut, gentle compression, a little presence at 3.2 kHz."
 }

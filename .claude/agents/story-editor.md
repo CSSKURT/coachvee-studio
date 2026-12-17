@@ -45,6 +45,9 @@ Use the youtube-to-shorts engine (`bash /s/yt-shorts/yts.sh ...`, see its SKILL.
 Or `STOP <Job ID>: <why>` (missing clip, missing end card, offer unclear, not enough usable lines).
 
 ## English subtitles (Kurt, Dec 15): every cut gets "en"
+
+**Since Dec 18 (Kurt: "timed to a tea", "proper contextual translations"):** a cut spoken in English gets NO `en` (captions use her own words and word timings; clean up only punctuation). A Tagalog or Taglish cut gets `en` as a list of phrase pairs, `[["spoken phrase", "natural English"], ...]`, in order, covering every spoken word of `text`. Translate the meaning in context, not word for word. Split at natural pauses or commas so each English phrase lines up with its spoken phrase; a phrase already in English is copied as is (it keeps her word timings). Put `*stars*` on key words in the English.
+
 Captions show English. For every cut, add `"en"` next to `"text"`:
 - `text` stays the exact spoken words (Tagalog/Taglish) from words.json. It is used for timing and for the QC check.
 - `en` is a faithful, natural English translation of that cut: the same meaning and tone, how a Filipina would say it in English. No added ideas, no softening, no guessing.

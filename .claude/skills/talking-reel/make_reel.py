@@ -119,6 +119,23 @@ def timed_en(cut, s0):
         t0 = a0 + (a1 - a0) * acc / L; acc += len(w) + 1; out.append((w, k, t0, a0 + (a1 - a0) * acc / L))
     return out
 
+def timed_pairs(c, s0):
+    """"en" as [[spoken phrase, English], ...] (Kurt, Dec 18: timed to the phrase, contextual translation).
+    Each English phrase starts on the first word of its spoken phrase and ends with it. A phrase spoken in
+    English (same words) keeps her exact word timings."""
+    pairs = c["en"]; tt = timed_tokens({**c, "text": " ".join(p[0] for p in pairs)}, s0); out, k = [], 0
+    for src, en in pairs:
+        n = len(tokens(src)); seg = tt[k:k + n]; k += n; et = tokens(en)
+        if not seg or not et: continue
+        if [norm(w) for w, _ in et] == [norm(x[0]) for x in seg]:
+            out += [[w, kk, x[2], x[3], False] for (w, kk), x in zip(et, seg)]
+        else:
+            a0, a1 = seg[0][2], seg[-1][3]; L = sum(len(w) + 1 for w, _ in et); acc = 0
+            for w, kk in et:
+                b0 = a0 + (a1 - a0) * acc / L; acc += len(w) + 1; out.append([w, kk, b0, a0 + (a1 - a0) * acc / L, False])
+        out[-1][4] = True   # a phrase always ends its caption line
+    return [tuple(x) for x in out]
+
 def chunks(tt, cap):
     """Captions, one line at a time (Kurt, Dec 18). A line ends at a sentence mark, at a comma (if it has 2+ words),
     or when the next word would not fit. It never ends on a word that leads into the next one ("do", "the", "not":
@@ -139,7 +156,7 @@ def chunks(tt, cap):
             out.append(cur); cur = carry
             while len(cur) > 1 and full(cur + [tok]): out.append(cur[:1]); cur = cur[1:]
         cur.append(tok)
-        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1): out.append(cur); cur = []
+        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or (len(tok) > 4 and tok[4]): out.append(cur); cur = []
     if cur: out.append(cur)
     return out
 
@@ -205,7 +222,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
     mv = lambda x, y: f"\\move({x},{y + sl[0]},{x},{y},0,{sl[1]})\\fad({sl[1]},{sl[2]})"
     for ci, (cut, o0, s0) in enumerate(tl):
         en = bool(cut.get("en"))
-        tt = timed_en(cut, s0) if en else timed_tokens(cut, s0)
+        tt = timed_pairs(cut, s0) if isinstance(cut.get("en"), list) else timed_en(cut, s0) if en else timed_tokens(cut, s0)
         ch = chunks(tt, c) if c.get("one_line", True) or not en else sentence_chunks(tt)
         for i, grp in enumerate(ch):
             a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
@@ -213,7 +230,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
             if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
             a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut
             if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
-            words = [(w, k) for (w, k, _, _) in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
+            words = [(x[0], x[1]) for x in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
             # each line is its own event, anchored on its baseline (\\an2): tight, even leading whatever the fonts
             rows = [words[:br], words[br:]] if br else [words]
             lead = int(c["size"] * c.get("leading", 1.08)); base_y = c["y"] + int(c["size"] * 0.45)
@@ -239,7 +256,8 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
             room = head_top + 10 - y; caps = lambda ls, f: (len(ls) - 1) * f * t["line_gap"] + f * 0.82
             r2 = t.get("line2_max_ratio", 0.85) * (0.8 - t["line2_overlap"]) if ti.get("line2") and not t.get("line2_front") else 0   # script line hangs below the caps
             need = lambda ls, f: caps(ls, f) + f * r2
-            if need(lines, fs1) > room and len(lines) > 1 and need([" ".join(lines)], fit([" ".join(lines)])) <= room:
+            two_ok = len(lines) > 1 and need(lines, t.get("two_line_min", 140)) <= room   # Kurt likes the big 2-line caps: shrink a little before joining
+            if need(lines, fs1) > room and len(lines) > 1 and not two_ok and need([" ".join(lines)], fit([" ".join(lines)])) <= room:
                 lines = [" ".join(lines)]; fs1 = fit(lines)
             while need(lines, fs1) > room and fs1 > 96: fs1 -= 4
             if need(lines, fs1) > room: y = max(70, int(head_top + 10 - need(lines, fs1)))
@@ -337,40 +355,97 @@ def music_file(name):
     if len(hits) == 1: return os.path.join(MUSIC, hits[0])
     sys.exit(f"STOP: music '{name}' not found (or matches {len(hits)} files) in {MUSIC}")
 
+# ---------- picture: camera switches, J/L-cuts, steady zoom, upscale (Kurt, Dec 18) ----------
+def scene_changes(th):
+    """Times where the source itself switches camera. Cached next to the job (one ffmpeg pass)."""
+    cache = os.path.join(OUT, "scenes.json"); key = f"{SRC}|{os.path.getsize(SRC)}|{th}"
+    if os.path.exists(cache):
+        j = json.load(open(cache, encoding="utf8"))
+        if j.get("key") == key: return j["t"]
+    o = subprocess.run(["ffmpeg", "-hide_banner", "-i", SRC, "-vf", f"select='gt(scene,{th})',showinfo", "-an", "-f", "null", "-"],
+                       capture_output=True, text=True).stderr
+    t = [float(x) for x in re.findall(r"pts_time:([0-9.]+)", o)]
+    json.dump({"key": key, "t": t}, open(cache, "w", encoding="utf8")); return t
+
+def render_video(cuts, timeline, talk, st, wav, out):
+    """Every output frame is taken from the source with sub-pixel accuracy (no wobble), so zooms glide.
+    - A cut that would show a split second of another camera angle at its end (or start) switches picture at the
+      camera change instead, and the neighbouring cut's picture fills the gap (J-cut / L-cut); her audio stays whole.
+      If the neighbour can't fill it cleanly, the last clean frame holds for that moment.
+    - Zoom: a steady push at one speed through every cut (zoom_move.speed per second), framing alternating by zoom_pattern.
+    - Upscale: Lanczos resize from the source, then st['enhance'] (light denoise + sharpen), the grade and the vignette."""
+    import cv2, numpy as np
+    W, H = st["size"]; fps = st["fps"]; zm = st.get("zoom_move") or {}; speed = zm.get("speed", 0)
+    FL = st.get("flash_max", 0.5); SC = scene_changes(st.get("scene_threshold", 0.25)); fr = 1 / fps
+    win = [(c["_s"], c["_e"]) for c in cuts]
+    clean = lambda a, b: not any(a - fr <= x <= b + fr for x in SC)
+    Z = [c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])]) * ZMIN for i, c in enumerate(cuts)]
+    plan_notes = []
+    def source_for(i, tau):   # -> (owner cut, source time)
+        s, e = win[i]; src = s + tau
+        tail = [x for x in SC if e - FL <= x < e and x > s + fr]
+        if tail and src >= tail[0] - fr / 2:
+            gap = e - tail[0]
+            if i + 1 < len(cuts) and clean(win[i + 1][0] - gap, win[i + 1][0]): return i + 1, win[i + 1][0] - (e - src)
+            return i, tail[0] - 1.5 * fr
+        head = [x for x in SC if s < x <= s + FL and x < e - fr]
+        if head and src < head[-1] + fr / 2:
+            gap = head[-1] - s
+            if i > 0 and clean(win[i - 1][1], win[i - 1][1] + gap): return i - 1, win[i - 1][1] + tau
+            return i, head[-1] + 1.5 * fr
+        return i, src
+    for i in range(len(cuts)):
+        s, e = win[i]
+        for x in SC:
+            if e - FL <= x < e or s < x <= s + FL: plan_notes.append(f"cut {i+1}: camera change at {x:.2f}s handled")
+    for m in sorted(set(plan_notes)): print("  " + m)
+    cap = cv2.VideoCapture(SRC); sfps = cap.get(cv2.CAP_PROP_FPS) or fps; cur = [-1, None]
+    def frame(t):
+        idx = max(0, int(round(t * sfps)))
+        if idx != cur[0]:
+            if idx != cur[0] + 1: cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+            ok, f = cap.read()
+            if ok: cur[0], cur[1] = idx, f
+        return cur[1]
+    vf = ",".join(x for x in [st.get("enhance"), st["grade"], st.get("vignette"), "format=yuv420p"] if x)
+    enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
+                            "-r", str(fps), "-i", "-", "-i", wav, "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "14",
+                            "-preset", "medium", "-c:a", "pcm_s16le", "-shortest", out], stdin=subprocess.PIPE)
+    starts = [int(round(o0 * fps)) for (_, o0, _) in timeline] + [int(round(talk * fps))]
+    fh = st["face_height"]
+    for i in range(len(cuts)):
+        for f in range(starts[i], starts[i + 1]):
+            j, src = source_for(i, (f - starts[i]) * fr)
+            img = frame(src)
+            z = Z[j] * (1 + speed * max(0.0, src - win[j][0]))
+            fx, fy = cuts[j].get("face") or cuts[j].get("_face") or FACE
+            w, h = SW / z, SH / z; cx = min(max(fx - w / 2, 0), SW - w); cy = min(max(fy - h * fh, 0), SH - HIDE - h)
+            k = W / w; M = np.float32([[k, 0, -cx * k], [0, k, -cy * k]])
+            enc.stdin.write(cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE).tobytes())
+    enc.stdin.close(); enc.wait(); cap.release()
+
 # ---------- render one version ----------
 def render(vk, ver):
     t0 = time.time()
     st = load_style(ver.get("style", "house"), ver.get("style_overrides"))
     W, H = st["size"]; fps = st["fps"]
     name = f"{R['job']} v{R.get('round', 1)}{vk}"
-    parts, timeline, o = [], [], 0.0; zprev = 0
-    vf, af = [], []
+    timeline, o, af = [], 0.0, []
     for i, c in enumerate(ver["cuts"]):
         s, e = snap(c, st.get("breath", 0.35)); c["_s"], c["_e"] = s, e; dur = e - s
-        z = c.get("zoom", st["zoom_pattern"][i % len(st["zoom_pattern"])]) * ZMIN
-        fx, fy = c.get("face") or c.get("_face") or FACE   # per cut, so camera switches still frame the speaker
-        push = (st.get("zoom_move") or {}).get("push_s", 0)
-        z0 = zprev if (push and i and z > zprev + 1e-3 and not c.get("snap")) else z   # punch-in = eased push from the last framing; zoom-out = hard snap
-        zprev = z
-        # supersample 2x, then zoompan: zoom eases z0 -> z over push_s (smoothstep: slow, fast, slow)
-        k = 2; keep = (SH - HIDE) * k; P = max(push, 0.01)
-        ez = f"{z0:.4f}+({z - z0:.4f})*pow(min(1\\,it/{P})\\,2)*(3-2*min(1\\,it/{P}))"
-        ex = f"max(0\\,min({fx * k:.1f}-iw/zoom/2\\,iw-iw/zoom))"
-        ey = f"max(0\\,min({fy * k:.1f}-ih/zoom*{st['face_height']}\\,{keep:.1f}-ih/zoom))"
-        vf.append(f"[0:v]trim=start={s:.3f}:end={e:.3f},setpts=PTS-STARTPTS,fps={fps},scale={SW * k}:{SH * k}:flags=lanczos,"
-                  f"zoompan=z={ez}:x={ex}:y={ey}:d=1:s={W}x{H}:fps={fps},setsar=1,{st['grade']},format=yuv420p[v{i}]")
         voice = ""
         if c.get("speaker") == "client":
             cv = st["client_voice"]; voice = f",rubberband=pitch={cv['pitch']}:formant={cv['formant']}" + (f",{cv['extra']}" if cv.get('extra') else '')
         af.append(f"[0:a]atrim=start={s:.3f}:end={e:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo"
                   f"{voice},afade=t=in:d=0.02,afade=t=out:st={max(0, dur-0.04):.3f}:d=0.04[a{i}]")
         timeline.append((c, o, s)); o += dur
-    n = len(ver["cuts"])
-    graph = ";".join(vf + af) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
-    base = os.path.join(TMP, f"{vk}_base.mp4")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", SRC, "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
-         "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-c:a", "pcm_s16le", base.replace(".mp4", ".mov")])
-    base = base.replace(".mp4", ".mov")
+    n = len(ver["cuts"]); vfx = st.get("voice_fx")
+    talkwav = os.path.join(TMP, f"{vk}_talk.wav")
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", SRC, "-filter_complex",
+         ";".join(af) + ";" + "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1" + (f",{vfx}" if vfx else "") + "[a]",
+         "-map", "[a]", "-c:a", "pcm_s16le", talkwav])
+    base = os.path.join(TMP, f"{vk}_base.mov")
+    render_video(ver["cuts"], timeline, o, st, talkwav, base)
     talk = o
     if GS:   # hearts transition: keyed over the reel; fully covers heart_cover_after s after her last word
         hs = st.get("heart_speed", 0.75); tail = st.get("heart_cover_after", 0.3)
@@ -395,12 +470,12 @@ def render(vk, ver):
     # audio: talk + end card, cross-faded, then 2-pass loudness to the style target
     fd = st["endcard_fade"]; mix = os.path.join(TMP, f"{vk}_mix.wav")
     if mfile:   # music bed under the talk, ducked under her voice, then carried on (louder) under the end card instead of the card's own music
-        mv = mus.get("volume", 0.22); ov = mus.get("outro_volume", 0.5); ms = mus.get("start", 0)
+        mx = st.get("mix", {}); mv = mus.get("volume", mx.get("music", 0.22)); ov = mus.get("outro_volume", mx.get("outro", 0.5)); ms = mus.get("start", 0)
         agraph = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur=" + f"{total:.3f}" + ",asplit[x0][sc];"
                   f"[1:a]atrim=start={ms}:duration={total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
                   f"volume='if(lt(t,{T0:.3f}),{mv},{mv}+({ov}-{mv})*min(1,(t-{T0:.3f})/1.0))':eval=frame,"
                   f"afade=t=in:d=0.5,afade=t=out:st={max(0, total - 1.5):.3f}:d=1.5[mu];"
-                  "[mu][sc]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=350[md];"
+                  f"[mu][sc]sidechaincompress=threshold={mx.get('duck_threshold', 0.03)}:ratio={mx.get('duck_ratio', 8)}:attack=15:release=350[md];"
                   "[x0][md]amix=inputs=2:normalize=0:duration=first[m]")
         run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", mfile, "-filter_complex", agraph, "-map", "[m]", mix])
         print(f"  music: {os.path.basename(mfile)} from {ms}s at {mv}, outro at {ov} (end card's own music replaced)")
