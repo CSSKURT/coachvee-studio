@@ -190,8 +190,8 @@ Footage for this run (Footage Library tab has the details and top moments):
 |---|---|---|
 | Client Talks / CLIENT_2026-12-15_client-talk_01.MOV | Client session, part 1 | Not yet |
 | Client Talks / CLIENT_2026-12-15_client-talk_02.MOV | Client session, part 2 | J0004 |
-| Client Talks / new 6-min client talk (Dec 15, named by the Librarian) | see Footage Library | Not yet |
-| Coach Vee Solo / new 2-min "How to move on" talk (Dec 15) | see Footage Library | Not yet |
+| Client Talks / CLIENT_2026-12-15_client-talk_03.MOV | Client session, part 3; 04:12-06:04 is a clean solo to camera with her own 1-on-1 CTA. Client voice 00:00-04:11; cut 03:58 | Not yet |
+| Coach Vee Solo / SOLO_2026-12-15_moved-on-indifference-not-hate_01.MOV | "If you still hate your ex, they still have power over you"; teases her How to Move On course (no end card yet). False start 00:28-00:32 | Not yet |
 | Podcasts & Interviews / POD_2026-11-28_dzmm-mari-tres-teleradyo_01.mp4 | DZMM Mari-Tres, Coach Vee co-hosts | Not yet |
 | Podcasts & Interviews / PODCAST_2026-02-12_life-over-whiskey-dating-dos-donts_01.mp4 | Life Over Whiskey guest episode | J0003 (many moments left) |
 
