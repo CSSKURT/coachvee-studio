@@ -136,6 +136,8 @@ def timed_pairs(c, s0):
             for w, kk in et:
                 b0 = a0 + (a1 - a0) * acc / L; acc += len(w) + 1; out.append([w, kk, b0, a0 + (a1 - a0) * acc / L, False])
         out[-1][4] = True   # a phrase always ends its caption line
+    if c.get("exact") and out and out[0][2] > c["s"]:   # an exact cut starts on her voice: so does its first caption (Whisper can be late)
+        out[0][2] = c["s"]
     return [tuple(x) for x in out]
 
 def chunks(tt, cap):
