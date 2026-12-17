@@ -191,8 +191,17 @@ Footage for this run (Footage Library tab has the details and top moments):
 | Client Talks / CLIENT_2026-12-15_client-talk_01.MOV | Client session, part 1 | Not yet |
 | Client Talks / CLIENT_2026-12-15_client-talk_02.MOV | Client session, part 2 | J0004 |
 | Client Talks / CLIENT_2026-12-15_client-talk_03.MOV | Client session, part 3; 04:12-06:04 is a clean solo to camera with her own 1-on-1 CTA. Client voice 00:00-04:11; cut 03:58 | Not yet |
-| Coach Vee Solo / SOLO_2026-12-15_moved-on-indifference-not-hate_01.MOV | "If you still hate your ex, they still have power over you"; teases her How to Move On course (no end card yet). False start 00:28-00:32 | Not yet |
+| Coach Vee Solo / SOLO_2026-12-15_moved-on-indifference-not-hate_01.MOV | "If you still hate your ex, they still have power over you"; teases her How to Move On course (no end card yet). False start 00:28-00:32. **Offer: Strategic Consultation** (decided Dec 18, see below) | Not yet |
 | Podcasts & Interviews / POD_2026-11-28_dzmm-mari-tres-teleradyo_01.mp4 | DZMM Mari-Tres, Coach Vee co-hosts | Not yet |
 | Podcasts & Interviews / PODCAST_2026-02-12_life-over-whiskey-dating-dos-donts_01.mp4 | Life Over Whiskey guest episode | J0003 (many moments left) |
 
 End cards ready: Strategic Consultation, Baby Girl, Masterclass, Matchmaking Consultation (1-on-1), Three e-books "Love. Self. Life." (see section 3).
+
+**Schedule (Kurt, Dec 18):** Dec 23 to 28, **2 public reels a day** (12 in all): **1 interview/podcast reel + 1 reel from Client Talks or Coach Vee Solo** each day. In the Day Plan tab; Lists K2 (ideas per day) is 2 for this run.
+
+**Solo talk offer (decided by the Studio, Kurt asked, Dec 18): Strategic Consultation.** Her message is "if you still hate your ex, they still have power over you; you've moved on when you feel nothing". The viewer it speaks to is still emotionally stuck on an ex. Our offer map sends "stuck, repeating patterns, not ready for matchmaking" to the Strategic Consultation. Not Matchmaking Consultation: someone who still hates an ex isn't ready to be matched yet. Not the e-books: they aren't about moving on. Her closing "this is the science of moving on" is a teaser for a course we have no card for: end the reel before it, at "move on ka na, girl" (01:39).
+
+**Three more interviews to add (Kurt, Dec 18).** YouTube blocks downloads from the Studio PC ("Sign in to confirm you're not a bot"), and the Studio doesn't work around that. Kurt downloads them and puts them in 1 RAW / Podcasts & Interviews with these names, then the Librarian runs:
+- `POD_2026-06-11_too-hot-for-podcast-love-isnt-a-feeling_01.mp4`: "Love Isn't a Feeling (And Other Dating Truths with Coach Vee)", Too Hot For Podcast S2E27, Sonder, 28:23, youtu.be/wXpoK4D1E5o
+- `POD_2026-02-14_amigas-podcast-dating-in-2026_01.mp4`: "Amigas Podcast S2 EP1 Dating in 2026 - The Rules Have Changed", Priscilla Meirelles, 59:14, youtu.be/xDABquZLVO8
+- `POD_2025-08-23_life-in-progress-finding-the-one_01.mp4`: "How You Can Find 'The One' with Matchmaker & Dating Coach Vanessa", Life in Progress Podcast, Angely Dub, 43:35, youtu.be/moG5Us0k4q0
