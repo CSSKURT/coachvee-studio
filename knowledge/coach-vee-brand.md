@@ -30,6 +30,7 @@ Everything here is from real sources named in each section. Nothing is guessed.
 | Matchmaking Consultation | https://www.matchmakingmanila.com/consult |
 | Strategic Consultation | https://www.matchmakingmanila.com/training |
 | Masterclass: Be Your Own Matchmaker (recording) | https://www.matchmakingmanila.com/masterclass |
+| Three e-books bundle "Love. Self. Life." (ABCs of Dating + FFA + Baby Girl), end card added Dec 18 | https://www.matchmakingmanila.com (card) |
 
 Known website issues (flagged by Em's skill): the /training page has inconsistent prices and a "guaranteed" headline; /consult shows a different bundle from the internal notes. Never quote prices or guarantees in content.
 

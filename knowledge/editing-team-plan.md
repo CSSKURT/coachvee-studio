@@ -73,6 +73,9 @@ Learned from OUTPUT417–446 in `D:\Kurt\Downloads` and from the Katana Lab chat
 | Matchmaking Consultation | matchmakingmanila.com/consult | "Is matchmaking for me?", readiness, vetting |
 | Strategic Consultation | matchmakingmanila.com/training | Stuck, repeating patterns, not ready for matchmaking |
 | Masterclass | matchmakingmanila.com/masterclass | Dating with a system, attraction science, standards |
+| Three e-books bundle "Love. Self. Life." (added Dec 18) | matchmakingmanila.com (card shows the home page) | Broad self-work in one offer: dating basics (Love), femininity (Self), lady boss balance (Life); good for moving on / self-love talks |
+
+End cards ready (Dec 18): Strategic Consultation, Baby Girl, Masterclass, Matchmaking Consultation (1-on-1), Three e-books. Still missing: FFA and ABCs on their own.
 
 The Katana chat found some problems on the live pages (prices that don't match, a "guaranteed" headline, broken privacy links). They're listed there for Weng and Em.
 
@@ -170,3 +173,26 @@ Kurt's bar, learned from his notes. Every reel must have all of these:
 | J0003 podcast | v1A and v1B re-rendered Dec 16 10:34 after QC v1 failed both | QC again, then send to Telegram |
 | J0005 filler | Recipe ready with "Criminal" from 44.5 s; not rendered | Render A and B, QC, send |
 | J0002 client talk | Approved Dec 15, in `3 READY TO POST` | Nothing: not posted (practice phase) |
+
+## The Christmas posting run (Kurt, Dec 18, 2026)
+
+Kurt's words: "the new incoming footage after this run will be videos that we will push out to public by christmas, so it needs to be up to my standards, I will revise and comment on your work as we go along and you need to be able to adapt to style I want, we keep a record of how I want the style of videos to look like, then we need to containerize or simply compact everything into a transferrable skill or folder that can be placed on github so that my manager who is also creating an automated video editor can learn the style of editing I do ... approach everything we will do tonight as something to be remembered and documented or shared later on".
+
+What that means for the Studio:
+- **These reels are meant to go public.** The practice phase ends for this run only: every reel must reach Kurt's standard before he approves it. Still, Claude never posts. Kurt gives the final approval; a human posts.
+- **Formats this run:** interview / podcast reels and client talk reels (plus Coach Vee solo talks). **Filler reels are paused** (Kurt, Dec 18: he has more notes for them later).
+- **Kurt revises, the Studio adapts.** Every look note goes into `knowledge/style-log.md` in his exact words, with what changed and where it lives. The house look (`.claude/skills/talking-reel/styles/house.json`) is the current answer; J0003 round 2 is its newest example.
+- **Then package it.** At the end, the house look, the style log, the engine and the rules become one shareable skill/folder on GitHub for Kurt's manager (who is building an automated editor). Write everything so a video editor, not a developer, can follow it. No client footage, transcripts or names in that package.
+
+Footage for this run (Footage Library tab has the details and top moments):
+
+| File (1 RAW) | What | Used so far |
+|---|---|---|
+| Client Talks / CLIENT_2026-12-15_client-talk_01.MOV | Client session, part 1 | Not yet |
+| Client Talks / CLIENT_2026-12-15_client-talk_02.MOV | Client session, part 2 | J0004 |
+| Client Talks / new 6-min client talk (Dec 15, named by the Librarian) | see Footage Library | Not yet |
+| Coach Vee Solo / new 2-min "How to move on" talk (Dec 15) | see Footage Library | Not yet |
+| Podcasts & Interviews / POD_2026-11-28_dzmm-mari-tres-teleradyo_01.mp4 | DZMM Mari-Tres, Coach Vee co-hosts | Not yet |
+| Podcasts & Interviews / PODCAST_2026-02-12_life-over-whiskey-dating-dos-donts_01.mp4 | Life Over Whiskey guest episode | J0003 (many moments left) |
+
+End cards ready: Strategic Consultation, Baby Girl, Masterclass, Matchmaking Consultation (1-on-1), Three e-books "Love. Self. Life." (see section 3).

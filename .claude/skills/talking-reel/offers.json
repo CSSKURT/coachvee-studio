@@ -27,9 +27,12 @@
       "endcard": "abc.mp4"
     },
     "matchmaking-consultation": {
-      "name": "Matchmaking Consultation",
+      "name": "Matchmaking Consultation (1-on-1)",
       "link": "www.matchmakingmanila.com/consult",
-      "endcard": "matchmaking-consultation.mp4"
+      "endcard": "matchmaking-consultation.mp4",
+      "transition": "matchmaking-consultation-gs.mp4",
+      "cover_at": 1.43,
+      "_card": "'Book your 1-on-1 Matchmaking Consultation' (matching with successful, compatible, relationship-oriented singles). Card shows www.matchmakingmanila.com. Not the Strategic Consultation (that one is coaching on her own patterns). Added Dec 18 from Kurt's 'Dating Coach Vee Reel - Main Consult CTA - V2'. Same hearts and green as the Strategic Consultation card."
     },
     "masterclass": {
       "name": "Masterclass",
@@ -38,6 +41,15 @@
       "transition": "masterclass-gs.mp4",
       "cover_at": 1.77,
       "greenscreen_key": "0x00FE00"
+    },
+    "three-ebooks": {
+      "name": "Three e-books bundle 'Love. Self. Life.' (ABCs of Dating + Filipina Femininity Advantage + 8-5 Lady Boss, After 5 Baby Girl)",
+      "link": "www.matchmakingmanila.com",
+      "endcard": "three-ebooks.mp4",
+      "transition": "three-ebooks-gs.mp4",
+      "cover_at": 1.97,
+      "greenscreen_key": "0x00FE00",
+      "_card": "White hearts on bright green, then 'Coach Vee presents Love. Self. Life. The three e-books, available now, matchmakingmanila.com'. Added Dec 18 from Kurt's 'three-ebooks-outro_v17'. Hearts cover at 1.97 s (measured like Masterclass: 1.73 measured = 1.77 set). The card shows only the home page: which link goes in the post caption is Kurt's/Em's call."
     }
   },
   "_transition": "Green-screen versions (heart wipe over green, then the card), from Kurt's EDITOR | SEM assets. 'cover_at' = when the hearts fully cover the frame. 'greenscreen_key' per offer overrides the default below (the Masterclass card uses a brighter green). Used instead of 'endcard' when present.",
