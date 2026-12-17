@@ -157,7 +157,7 @@
   "endcard_fade": 0.4,
   "heart_speed": 0.75,
   "heart_cover_after": 0.3,
-  "_hearts": "End card = the offer's green-screen heart transition, keyed over the end of the reel. Hearts run at heart_speed (0.75 = 25% faster). They fully cover heart_cover_after seconds after her last word, and the last caption stays on until then, so her last line is never cut off.",
+  "_hearts": "End card = the offer's green-screen heart transition, keyed ON TOP of her last sentence (Kurt, Dec 15, confirmed Dec 18: 'just have the outro on top of the last sentence'). Hearts run at heart_speed (0.75 = 25% faster) and sweep in over her last line and its own picture, fully covering as her last breath ends (the cut's 0.35 s breath). Nothing is added after her last sentence: no pause shot, no extra clip, no slow-down.",
   "breath": 0.35,
   "_caption_lines": "One line at a time, never two (Kurt, Dec 18). A line never ends on a word that leads into the next ('My professional advice: do' is wrong; 'do' starts the next line). no_end_words lists those words, English and Tagalog.",
   "zoom_move": {
@@ -180,14 +180,5 @@
   "_mix": "Kurt, Dec 18: voices clearly above the music. Music bed 0.12 (was 0.22), ducked harder under speech, end-card music 0.35 (was 0.5). Voice: rumble cut, gentle compression, a little presence at 3.2 kHz.",
   "min_speed": 0.9,
   "tail_window": 1.2,
-  "ending": {
-    "base": 0.5,
-    "per_char": 0.05,
-    "min": 0.9,
-    "max": 1.8,
-    "end_speed": 0.55,
-    "min_speed": 0.35,
-    "zoom": 1.06
-  },
-  "_ending": "Kurt, Dec 18: 'don't repeat anything ... the slowdown near the end is tasteful ... the reveal of the hearts adjusted to how long the audience should digest the text and audio ... a more intentional edit.' After her last line: ONE quiet close shot of her (nobody talking, never used elsewhere in the reel, a step closer than the close framing) whose speed eases smoothly from 1.0 to end_speed while her last caption stays up. The hearts start after a read time = base + per_char x letters in her last caption line (between min and max seconds; 'And same goes for girls.' = 1.7 s), and cover the ending shot."
+  "hearts_cover_at_end": true
 }

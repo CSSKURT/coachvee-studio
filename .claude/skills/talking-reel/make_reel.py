@@ -418,10 +418,10 @@ def render_video(cuts, timeline, talk, st, wav, out):
     spoken = lambda a, b: [w for w in WORDS if a - 0.02 <= (w[1] + w[2]) / 2 <= b + 0.02]
     def source_for(i, tau):   # -> (source time, blend)
         s, e = win[i]; src = s + tau; ws = spoken(s, e)
-        if src >= e: return ending(i, src - e)   # after the reel's last line: the ending shot
+        if src >= e: return min(e - fr, SDUR - 0.1), False   # (only the 0.1 s safety pad under full hearts)
         tail = [x for x in SC if e - st.get("tail_window", 1.2) <= x < e and x > s + 0.5]
         if tail:   # the camera leaves her before this cut ends
-            cpic = tail[0] - 1.5 * fr; w_end = ws[-1][2] if ws else s
+            cpic = tail[0] - 3 * fr; w_end = ws[-1][2] if ws else s
             if w_end > cpic:   # she's still talking: stretch her picture over the whole cut (a few %, invisible) so the word lands on her
                 sp = max(MS, (cpic - s) / (w_end - s)); switch = s + (cpic - s) / sp
             else: sp, switch = 1.0, cpic
@@ -429,42 +429,12 @@ def render_video(cuts, timeline, talk, st, wav, out):
             return cpic, False
         head = [x for x in SC if s < x <= s + FL and x < e - 0.5]
         if head:   # the camera comes to her just after this cut starts
-            cpic = head[-1] + 1.5 * fr; w0 = ws[0][1] if ws else e
+            cpic = head[-1] + 3 * fr; w0 = ws[0][1] if ws else e
             if w0 < cpic: sp = max(MS, (e - cpic) / (e - w0)); switch = e - (e - cpic) / sp
             else: sp, switch = 1.0, cpic
             if src >= switch: return cpic + (src - switch) * sp, sp < 0.999
             return cpic, False
         return src, False
-    def gaps():   # quiet moments in the source: nobody speaking, no camera change
-        ws = sorted(WORDS, key=lambda w: w[1]); out = []
-        for a, b in zip(ws, ws[1:]):
-            g0, g1 = a[2] + 0.1, b[1] - 0.1
-            if g1 - g0 >= 0.35 and clean(g0, g1): out.append((g0, g1))
-        return out
-    GAPS = gaps(); RESTS = {}
-    def hist(t):
-        f = get(int(round(t * sfps))); hsv = cv2.cvtColor(cv2.resize(f, (90, 160)), cv2.COLOR_BGR2HSV)
-        h = cv2.calcHist([hsv], [0, 1], None, [30, 16], [0, 180, 0, 256]); return cv2.normalize(h, h).flatten()
-    END = {}
-    def ending(i, t):
-        """One quiet close shot of her (nobody talking, same look, never used anywhere else in the reel), easing down
-        from normal speed to ending.end_speed so the moment settles while the viewer reads; the hearts come in over it."""
-        if not END:
-            L = talk - (timeline[-1][1] + win[-1][1] - win[-1][0]); E = st.get("ending", {})
-            ws = spoken(*win[i]); ref = hist((ws[len(ws) // 2][1] if ws else sum(win[i]) / 2))
-            unused = [g for g in GAPS if all(g[1] < a - 0.3 or g[0] > b + 0.3 for a, b in win)]
-            ok = [g for g in unused if cv2.compareHist(ref, hist((g[0] + g[1]) / 2), cv2.HISTCMP_CORREL) > 0.8]
-            g = max(ok, key=lambda g: g[1] - g[0]) if ok else None
-            if g:
-                v = max(E.get("min_speed", 0.35), min(E.get("end_speed", 0.55), 2 * (g[1] - g[0]) / L - 1))
-                END.update(g=g, L=L, v=v); print(f"  ending shot: quiet moment {g[0]:.2f}-{g[1]:.2f}s, {L:.2f}s long, easing 1.0 -> {v:.2f}x")
-            else:
-                END.update(g=None); print("  ending shot: no unused quiet moment of her; her own picture continues")
-        if not END["g"]: return min(win[i][1] + t, SDUR - 0.1), False
-        g0, g1 = END["g"]; L, v = END["L"], END["v"]; x = min(1.0, t / L)
-        pos = g0 + L * (x - (1 - v) * (x ** 3 - x ** 4 / 2))   # speed eases 1 -> v (smooth: 1-(1-v)(3x^2-2x^3))
-        return min(pos, g1 - 0.05), True
-
     for i in range(len(cuts)):
         s, e = win[i]
         for x in SC:
@@ -475,7 +445,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
         pos = t * sfps
         if not blend: return get(int(round(pos)))
         i0 = int(pos); a = pos - i0; f0 = get(i0)
-        if a < 0.1: return f0
+        if a < 0.1 or any(i0 / sfps - fr <= x <= (i0 + 1) / sfps + 2 * fr for x in SC): return f0   # never mix in a frame from across a camera change (ghost frame, Kurt Dec 18)
         f1 = get(i0 + 1); return f0 if f1 is None else cv2.addWeighted(f0, 1 - a, f1, a, 0)
     vf = ",".join(x for x in [st.get("enhance"), st["grade"], st.get("vignette"), "format=yuv420p"] if x)
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
@@ -492,7 +462,6 @@ def render_video(cuts, timeline, talk, st, wav, out):
             if rep[0] == 1: held.append(f / fps)
             img = frame(src, slow_mo)
             z = Z[j] * (1 + speed * tau)
-            if i == len(cuts) - 1 and tau >= win[i][1] - win[i][0]: z = max(st["zoom_pattern"]) * ZMIN * st.get("ending", {}).get("zoom", 1.06) * (1 + speed * (tau - (win[i][1] - win[i][0])))
             fx, fy = cuts[j].get("face") or cuts[j].get("_face") or FACE
             w, h = SW / z, SH / z; cx = min(max(fx - w / 2, 0), SW - w); cy = min(max(fy - h * fh, 0), SH - HIDE - h)
             k = W / w; M = np.float32([[k, 0, -cx * k], [0, k, -cy * k]])
@@ -534,22 +503,15 @@ def render(vk, ver):
          ";".join(af) + ";" + "".join(f"[a{i}]" for i in range(n)) + f"concat=n={n}:v=0:a=1" + (f",{vfx}" if vfx else "") + "[a]",
          "-map", "[a]", "-c:a", "pcm_s16le", talkwav])
     base = os.path.join(TMP, f"{vk}_base.mov")
-    # Ending (Kurt, Dec 18): her last line plays out, then one quiet close shot of her eases down while the viewer reads; then the hearts.
-    last = ver["cuts"][-1]; lw = [w for w in WORDS if last["_s"] - 0.02 <= (w[1] + w[2]) / 2 <= last["_e"] + 0.02]
-    last_word = timeline[-1][1] + ((lw[-1][2] if lw else last["_e"]) - last["_s"])
-    cc = st["caption"]; ltt = timed_pairs(last, last["_s"]) if isinstance(last.get("en"), list) else timed_en(last, last["_s"]) if last.get("en") else timed_tokens(last, last["_s"])
-    last_line = " ".join(x[0] for x in chunks(ltt, cc)[-1]) if ltt else ""
-    E = st.get("ending", {}); digest = min(E.get("max", 1.8), max(E.get("min", 0.9), E.get("base", 0.5) + E.get("per_char", 0.05) * len(last_line)))
-    T0e = max(o, last_word + digest) if GS else o
-    print(f"  ending: last line '{last_line}' -> {digest:.2f} s to read, hearts start at {T0e:.2f}s")
-    pic = T0e + (COVER * st.get("heart_speed", 0.75) if GS else 0) + 0.1   # her picture keeps moving under the hearts too
+    # Ending (Kurt, Dec 18): the hearts play ON TOP of her last sentence, over its own picture; nothing is added after it.
+    pic = o + 0.1
     padded = os.path.join(TMP, f"{vk}_talkpad.wav")
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", talkwav, "-af", f"apad=whole_dur={pic:.3f}", padded])
     render_video(ver["cuts"], timeline, pic, st, padded, base)
     talk = o
     if GS:   # hearts transition: keyed over the reel; fully covers heart_cover_after s after her last word
         hs = st.get("heart_speed", 0.75); _, _, gd = probe(GS); cov = COVER * hs
-        if st.get("ending"): T0 = T0e; tail = T0 + cov - talk   # hearts start after the read time; her last caption stays until they cover it
+        if st.get("hearts_cover_at_end"): T0 = talk - cov; tail = 0.0   # hearts sweep in over her last sentence and fully cover as her last breath ends
         else: tail = st.get("heart_cover_after", 0.3); T0 = talk + tail - cov
         total = T0 + cov + (gd - COVER)
     else:
