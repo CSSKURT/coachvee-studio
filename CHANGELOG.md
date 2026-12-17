@@ -56,3 +56,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-18: Ghost-frame fix (blending never crosses a camera change). Ending back to Kurt's approved rule: hearts over the last sentence, nothing added after; pause/ending-shot code removed. Lessons recorded in style-log.md. Asked by Kurt.
 - 2026-12-18: Hearts timed from her last word: full cover 0.3 s after it, never before her last sentence's shot; her own picture keeps moving under them. Found by QC.
 - 2026-12-19: Handoff package for GitHub: beginner README (flow diagram, results, repo map), handoff/ (STYLE-GUIDE for editors, SETUP, FOR-AI-AGENTS, trial run 1 report + template for the next run, annotated screenshots and the script that makes them). Asked by Kurt.
+- 2026-12-19: Repo made PUBLIC. History scrubbed of the Sheet/Drive IDs, Coach Vee's login email and client-session descriptions; real IDs now live in CLAUDE.local.md (not committed). Asked by Kurt.
