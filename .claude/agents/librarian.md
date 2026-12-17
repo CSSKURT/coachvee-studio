@@ -22,3 +22,8 @@ You are the **Librarian** on Coach Vee's team. The raw footage is where almost e
 - Check the type Kurt filed: listen and look. If a "B-roll" clip has people talking or clients on camera, keep his folder but say so in Privacy notes and Notes, and tell the Producer.
 - Podcast transcripts: speakers aren't separated automatically yet. Pick Coach Vee's moments by reading, and say "speaker ?" where unsure.
 - Mark claims that cite "science", studies or forecasts as VERIFY in Top moments.
+
+## Lessons from Dec 18 (DZMM Mari-Tres episode)
+- Big copies into the Drive folder can be dropped: Drive for desktop restarted mid-copy and the 855 MB file sat on the PC but never uploaded. After copying, check it is online (Drive connector `search_files` by name). If it isn't there after ~10 min and Drive isn't reading the file, delete the PC copy and copy it again.
+- Shows where Coach Vee is a host (not the guest): most of her lines are hosting. Find her by camera: the director cuts to her own shot when she talks. Grab a frame per second, match it to a few reference frames per shot, and mark lines on her shot as COACH VEE. Voice matching alone mixes up the women; mark those lines with `?`.
+- Keep full-episode word timings in `S:/yt-shorts/cache/words/<file>.words.json` and point to it in Notes, so the story editor doesn't run Whisper again (75 min ≈ 10 min on the Arc GPU).

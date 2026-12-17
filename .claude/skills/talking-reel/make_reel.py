@@ -371,6 +371,25 @@ def scene_changes(th):
     t = [float(x) for x in re.findall(r"pts_time:([0-9.]+)", o)]
     json.dump({"key": key, "t": t}, open(cache, "w", encoding="utf8")); return t
 
+def clean_source():
+    """Podcasts shot at 24 fps and saved at 30 repeat every 5th frame (pulldown). Those repeats plus any the edit needs
+    showed one picture 3 times = a visible hitch (QC, Dec 18). If the source has them, use a copy with them removed (cached)."""
+    import cv2, numpy as np
+    out = os.path.join(OUT, "source_clean.mp4"); key = os.path.join(OUT, "source_clean.key"); k = f"{SRC}|{os.path.getsize(SRC)}"
+    if os.path.exists(out) and os.path.exists(key) and open(key).read() == k: return out
+    cap = cv2.VideoCapture(SRC); prev = None; dup = n = 0
+    while n < 300:
+        ok, f = cap.read()
+        if not ok: break
+        g = cv2.cvtColor(cv2.resize(f, (160, 284)), cv2.COLOR_BGR2GRAY).astype(np.int16)
+        if prev is not None: dup += np.abs(g - prev).mean() < 0.6
+        prev = g; n += 1
+    cap.release()
+    if n < 50 or not (0.12 < dup / n < 0.3): return SRC   # no pulldown pattern: use the source as is
+    print(f"  source repeats every 5th frame ({dup}/{n}): removing them (24 fps picture)")
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", SRC, "-vf", "decimate", "-an", "-c:v", "libx264", "-crf", "12", "-preset", "fast", out])
+    open(key, "w").write(k); return out
+
 def render_video(cuts, timeline, talk, st, wav, out):
     """Every output frame is taken from the source with sub-pixel accuracy (no wobble), so zooms glide.
     - A cut that would show a split second of another camera angle at its end (or start) switches picture at the
@@ -391,31 +410,39 @@ def render_video(cuts, timeline, talk, st, wav, out):
         tail = [x for x in SC if e - FL <= x < e and x > s + fr]
         if tail and src >= tail[0] - fr / 2:
             gap = e - tail[0]
-            if i + 1 < len(cuts) and clean(win[i + 1][0] - gap, win[i + 1][0]): return i + 1, win[i + 1][0] - (e - src)
+            if i + 1 < len(cuts) and clean(win[i + 1][0] - gap, win[i + 1][0]): return i + 1, win[i + 1][0] - (e - src), False
         if tail:   # no clean neighbour: never freeze (Kurt, Dec 18) - her last clean moment plays in gentle slow motion up to the camera change
             a = max(s, tail[0] - gap_slow(e - tail[0]))
-            if src >= a: return i, a + (src - a) * (tail[0] - 1.5 * fr - a) / (e - a)
+            if src >= a: return i, a + (src - a) * (tail[0] - 1.5 * fr - a) / (e - a), True
         head = [x for x in SC if s < x <= s + FL and x < e - fr]
         if head and src < head[-1] + fr / 2:
             gap = head[-1] - s
-            if i > 0 and clean(win[i - 1][1], win[i - 1][1] + gap): return i - 1, win[i - 1][1] + tau
+            if i > 0 and clean(win[i - 1][1], win[i - 1][1] + gap): return i - 1, win[i - 1][1] + tau, False
         if head:   # no clean neighbour: slow motion from the camera change instead of a frozen frame
             b = min(e, head[-1] + gap_slow(head[-1] - s))
-            if src < b: return i, head[-1] + 1.5 * fr + (src - s) * (b - head[-1] - 1.5 * fr) / (b - s)
-        return i, src
+            if src < b: return i, head[-1] + 1.5 * fr + (src - s) * (b - head[-1] - 1.5 * fr) / (b - s), True
+        return i, src, False
     for i in range(len(cuts)):
         s, e = win[i]
         for x in SC:
             if e - FL <= x < e or s < x <= s + FL: plan_notes.append(f"cut {i+1}: camera change at {x:.2f}s handled")
     for m in sorted(set(plan_notes)): print("  " + m)
-    cap = cv2.VideoCapture(SRC); sfps = cap.get(cv2.CAP_PROP_FPS) or fps; cur = [-1, None]
-    def frame(t):
-        idx = max(0, int(round(t * sfps)))
-        if idx != cur[0]:
-            if idx != cur[0] + 1: cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
-            ok, f = cap.read()
-            if ok: cur[0], cur[1] = idx, f
-        return cur[1]
+    cap = cv2.VideoCapture(clean_source()); sfps = cap.get(cv2.CAP_PROP_FPS) or fps; cache = {}
+    def get(idx):
+        idx = max(0, idx)
+        if idx not in cache:
+            if cache.get("_pos") != idx: cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+            ok, f = cap.read(); cache["_pos"] = idx + 1
+            if not ok: return cache.get(max([k for k in cache if isinstance(k, int)], default=None))
+            for k in [k for k in cache if isinstance(k, int) and abs(k - idx) > 3]: del cache[k]
+            cache[idx] = f
+        return cache[idx]
+    def frame(t, blend=False):   # blend = slow motion: mix the two nearest frames so it glides instead of stuttering
+        pos = t * sfps
+        if not blend: return get(int(round(pos)))
+        i0 = int(pos); a = pos - i0; f0 = get(i0)
+        if a < 0.1: return f0
+        f1 = get(i0 + 1); return f0 if f1 is None else cv2.addWeighted(f0, 1 - a, f1, a, 0)
     vf = ",".join(x for x in [st.get("enhance"), st["grade"], st.get("vignette"), "format=yuv420p"] if x)
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(fps), "-i", "-", "-i", wav, "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "14",
@@ -424,10 +451,10 @@ def render_video(cuts, timeline, talk, st, wav, out):
     fh = st["face_height"]; rep, last, held = [0], [-1], []
     for i in range(len(cuts)):
         for f in range(starts[i], starts[i + 1]):
-            j, src = source_for(i, (f - starts[i]) * fr)
-            idx = int(round(src * sfps)); rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
+            j, src, slow_mo = source_for(i, (f - starts[i]) * fr)
+            idx = int(round(src * sfps)) if not slow_mo else -2 - f; rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
             if rep[0] == 1: held.append(f / fps)
-            img = frame(src)
+            img = frame(src, slow_mo)
             z = Z[j] * (1 + speed * max(0.0, src - win[j][0]))
             fx, fy = cuts[j].get("face") or cuts[j].get("_face") or FACE
             w, h = SW / z, SH / z; cx = min(max(fx - w / 2, 0), SW - w); cy = min(max(fy - h * fh, 0), SH - HIDE - h)
