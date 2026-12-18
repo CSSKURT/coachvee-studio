@@ -578,7 +578,8 @@ def render(vk, ver):
                            "-f", "null", "-"], capture_output=True, text=True).stderr
     m = json.loads(meas[meas.rfind("{"):meas.rfind("}") + 1])
     ln = (f"loudnorm=I={st['loudness']}:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:"
-          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+          f"measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,"
+          "aresample=192000,alimiter=limit=0.79:attack=1:release=50:level=false,aresample=48000")   # true-peak safety: linear loudnorm can't lower peaks, so cap at -2 dBFS (oversampled) and stay under -1 after AAC
     out = os.path.join(OUT, name + ".mp4")
     if behind:   # base -> title -> her (cut out by the matte) on top -> captions
         front = (f"[0:v]fps={fps},settb=AVTB,format=yuv420p,split[b1][b2];"

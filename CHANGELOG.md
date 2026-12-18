@@ -62,3 +62,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: A one-word translated phrase no longer gets its own caption line; it joins the next line. Found by QC on J0007.
 - 2026-12-19: Caption lines may hold up to 6 words (still max 26 characters); ending on a joining word (if, when, and...) costs less than ending on 'the', 'your', 'is'. Found by QC on J0009.
 - 2026-12-19: Captions: the story editor's phrase breaks (and ' / ' inside an English phrase) always end a line; a red key phrase is never split. Found by QC on J0007.
+- 2026-12-19: Sound: a true-peak limiter after the loudness step keeps every reel's peak under -1 dBFS (J0008 A hit -0.6). Found by QC.
