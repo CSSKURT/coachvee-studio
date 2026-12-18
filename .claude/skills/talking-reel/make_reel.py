@@ -481,6 +481,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
             src, slow_mo = source_for(i, tau)
             idx = int(round(src * sfps)) if not slow_mo else -2 - f
             if f == starts[i] and not slow_mo and idx == last[0]: src += 1 / sfps; idx += 1   # a cut never opens on the picture the last one ended on
+            if idx == last[0] and rep[0] >= 1 and not slow_mo: src += 1 / sfps; idx += 1   # a leftover repeat in the source would show a 3rd time: step on
             rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
             if rep[0] == 2: held.append(f / fps)   # 24 -> 30 fps shows some pictures twice (normal); 3 times = a visible hold
             img = frame(src, slow_mo)
@@ -598,7 +599,7 @@ def render(vk, ver):
                   f"[1:v]scale={W}:{H},fps={fps},setsar=1,format=yuv420p,split[g1][g2];"
                   f"[g1]trim=end={COVER:.3f},setpts=(PTS-STARTPTS)*{hs}[gw];[g2]trim=start={COVER:.3f},setpts=PTS-STARTPTS[gr];"
                   f"[gw][gr]concat=n=2:v=1:a=0,fps={fps},chromakey={GKEY}:0.14:0.04,format=gbrap,despill=type=green:mix=0.5,format=yuva420p,setpts=PTS+{T0:.3f}/TB[gk];"
-                  f"[tp][gk]overlay=eof_action=pass:format=auto,trim=end={total:.3f},format=yuv420p[v];[2:a]{ln},aresample=48000,atrim=end={total:.3f}[a]")
+                  f"[tp][gk]overlay=eof_action=repeat:format=auto,trim=end={total:.3f},format=yuv420p[v];[2:a]{ln},aresample=48000,atrim=end={total:.3f}[a]")
     else:
         vgraph = (front +
               f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"

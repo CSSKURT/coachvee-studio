@@ -66,3 +66,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: Fixed: the repeated-frame guard at cut joins (and the PICTURE HELD log line) had been commented out by accident since 30627c0. Found by QC on J0006.
 - 2026-12-19: Key words turn white over red clothes (recipe key_white); title keep_lines keeps the big two-line caps when her head is high. Kurt, J0006.
 - 2026-12-19: Captions: inside the story editor's own lines, a comma no longer starts a new line (only the line end or ' / '). Found by QC on J0007 B.
+- 2026-12-19: End card's last frame holds to the end (no 1-3 frame flash back to her); a leftover repeated source frame never shows a 3rd time. Found by QC on J0008; J0007/J0009 trimmed.
