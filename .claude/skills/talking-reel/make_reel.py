@@ -128,6 +128,8 @@ def timed_pairs(c, s0):
     pairs = [(split(a), b) for a, b in c["en"]]; tt = timed_tokens({**c, "text": " ".join(p[0] for p in pairs)}, s0); out, k = [], 0
     for src, en in pairs:
         n = len(tokens(src)); seg = tt[k:k + n]; k += n; et = tokens(en)
+        brk = [i - 1 - j for j, i in enumerate([i for i, (w, _) in enumerate(et) if w == "/"])]   # "a / b" in the English = the editor's own line break
+        et = [x for x in et if x[0] != "/"]; start = len(out)
         if not seg or not et: continue
         if [norm(w) for w, _ in et] == [norm(x[0]) for x in seg]:
             out += [[w, kk, x[2], x[3], False] for (w, kk), x in zip(et, seg)]
@@ -135,6 +137,8 @@ def timed_pairs(c, s0):
             a0, a1 = seg[0][2], seg[-1][3]; L = sum(len(w) + 1 for w, _ in et); acc = 0
             for w, kk in et:
                 b0 = a0 + (a1 - a0) * acc / L; acc += len(w) + 1; out.append([w, kk, b0, a0 + (a1 - a0) * acc / L, False])
+        for b in brk:
+            if 0 <= b < len(et) - 1: out[start + b][4] = True
         out[-1][4] = True   # a phrase always ends its caption line
     if c.get("exact") and out and out[0][2] > c["s"]:   # an exact cut starts on her voice: so does its first caption (Whisper can be late)
         out[0][2] = c["s"]
@@ -154,7 +158,7 @@ def chunks(tt, cap):
     phrases, cur = [], []
     for tok in tt:
         cur.append(tok)
-        soft = len(tok) > 4 and tok[4] and len(cur) > 1 and norm(tok[0]) not in weak   # a translated phrase ends a line only if it can stand alone
+        soft = len(tok) > 4 and tok[4] and len(cur) > 1   # the editor's phrase (or " / ") ends a line; a one-word phrase joins the next
         if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or soft: phrases.append(cur); cur = []
     if cur: phrases.append(cur)
     out = []
@@ -164,6 +168,7 @@ def chunks(tt, cap):
             g = ph[i:j]
             if not fits(g) and len(g) > 1: return INF
             c = 1.0 + 0.002 * len(" ".join(x[0] for x in g)) ** 2   # fewer lines, and evenly filled ones
+            if j < n and g[-1][1] and ph[j][1]: c += 15   # never split a red key phrase ("taken care of")
             if j < n and norm(g[-1][0]) in weak: c += 6 if norm(g[-1][0]) in SOFT_END else 10   # "Especially if" is better than "in your"
             if len(g) == 1 and n > 1: c += 12 if j == n else 6
             return c
