@@ -68,3 +68,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: Captions: inside the story editor's own lines, a comma no longer starts a new line (only the line end or ' / '). Found by QC on J0007 B.
 - 2026-12-19: End card's last frame holds to the end (no 1-3 frame flash back to her); a leftover repeated source frame never shows a 3rd time. Found by QC on J0008; J0007/J0009 trimmed.
 - 2026-12-19: Title option `in_front` (with per-title `y`, `line2_overlap`, `line2_size`): caps over her hair when behind-head would hide them. Kurt picked it for J0006.
+- 2026-12-19: Render loop treats two source frames that hold one picture as a repeat, so it never shows 3 times (J0008 hold at 34.1 s). Found by QC.

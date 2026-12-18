@@ -476,14 +476,25 @@ def render_video(cuts, timeline, talk, st, wav, out):
                             "-preset", "medium", "-c:a", "pcm_s16le", "-shortest", out], stdin=subprocess.PIPE)
     starts = [int(round(o0 * fps)) for (_, o0, _) in timeline] + [int(round(talk * fps))]
     fh = st["face_height"]; rep, last, held = [0], [-1], []
+    small = {}
+    def same_pic(a, b):   # True when two source frames show the same picture (no movement at all)
+        for k in (a, b):
+            if k not in small:
+                f = get(k)
+                if f is None: return False
+                small[k] = cv2.cvtColor(cv2.resize(f, (f.shape[1] // 8, f.shape[0] // 8), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+        if len(small) > 16:
+            for k in sorted(small)[:-8]: del small[k]
+        return a in small and b in small and float(cv2.absdiff(small[a], small[b]).mean()) < st.get("same_pic_diff", 0.35)
     for i in range(len(cuts)):
         for f in range(starts[i], starts[i + 1]):
             tau = (f - starts[i]) * fr; j = i
             src, slow_mo = source_for(i, tau)
             idx = int(round(src * sfps)) if not slow_mo else -2 - f
             if f == starts[i] and not slow_mo and idx == last[0]: src += 1 / sfps; idx += 1   # a cut never opens on the picture the last one ended on
-            if idx == last[0] and rep[0] >= 1 and not slow_mo: src += 1 / sfps; idx += 1   # a leftover repeat in the source would show a 3rd time: step on
-            rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
+            same = not slow_mo and (idx == last[0] or (idx == last[0] + 1 and same_pic(idx, last[0])))   # two source frames can hold one picture (left after decimate, J0008)
+            if same and rep[0] >= 1: src += 1 / sfps; idx += 1; same = idx == last[0] + 1 and same_pic(idx, last[0])   # a picture would show a 3rd time: step on
+            rep[0] = rep[0] + 1 if same else 0; last[0] = idx
             if rep[0] == 2: held.append(f / fps)   # 24 -> 30 fps shows some pictures twice (normal); 3 times = a visible hold
             img = frame(src, slow_mo)
             z = Z[j] * (1 + speed * tau)
