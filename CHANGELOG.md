@@ -69,3 +69,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: End card's last frame holds to the end (no 1-3 frame flash back to her); a leftover repeated source frame never shows a 3rd time. Found by QC on J0008; J0007/J0009 trimmed.
 - 2026-12-19: Title option `in_front` (with per-title `y`, `line2_overlap`, `line2_size`): caps over her hair when behind-head would hide them. Kurt picked it for J0006.
 - 2026-12-19: Render loop treats two source frames that hold one picture as a repeat, so it never shows 3 times (J0008 hold at 34.1 s). Found by QC.
+- 2026-12-19: Captions never end a line on we're/they're/you're/we'll/you'll/they'll (Kurt's Dec 18 lead-in rule; found by QC on J0011 B).
