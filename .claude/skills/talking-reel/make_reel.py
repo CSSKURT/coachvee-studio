@@ -272,7 +272,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
         return ass_header(st) + "\n".join(ev + [e for e in build_ass(st, ver, [], total, "title", head_top=head_top, _script_only=True).split("\n") if e.startswith("Dialogue: 3")]) + "\n"
     if ti and ti.get("line1") and part != "captions":
         hold = ti.get("hold", t["hold"]); fi = int(t["fade"] * 1000); fo = int(t["fade_out"] * 1000)
-        y = t["y"]; r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
+        y = ti.get("y", t["y"]); r = t["rise"]; gap = int(t["size"] * t["line_gap"]); blur = f"\\blur{t['halo_blur']}"
         lines = [x.strip().upper() for x in ti["line1"].split("\n") if x.strip()]
         fit = lambda ls: fit_size(ls, os.path.join(FONTS, t.get("font_file", "")), t["size"], t["squeeze"], W, t.get("fit_share", 0.84), t["spacing"]) if t.get("font_file") else t["size"]
         fs1 = fit(lines)
@@ -293,7 +293,8 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
         if ti.get("line2") and (_script_only or not t.get("line2_front") or part == "all"):
             fs2 = fit_size([ti["line2"]], os.path.join(FONTS, t.get("line2_file", "")), t["line2_size"], 100, W, t.get("line2_fit_share", 0.8)) if t.get("line2_file") else t["line2_size"]
             fs2 = max(min(fs2, int(fs1 * t.get("line2_max_ratio", 0.85))), t.get("line2_min", 84))   # script stays the smaller, second voice
-            y2 = y + (len(lines) - 1) * gap + int(fs1 * 0.82) - int(fs2 * t["line2_overlap"])
+            if ti.get("line2_size"): fs2 = ti["line2_size"]
+            y2 = y + (len(lines) - 1) * gap + int(fs1 * 0.82) - int(fs2 * ti.get("line2_overlap", t["line2_overlap"]))
             al = f"\\1a&H{t.get('line2_alpha', 0):02X}&"
             ev.append(f"Dialogue: 3,{ts(0.15)},{ts(hold)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs2}{al}}}{ti['line2']}")
     return ass_header(st) + "\n".join(ev) + "\n"
@@ -551,7 +552,7 @@ def render(vk, ver):
     if st["retouch"]["on"] and not a.no_retouch:
         rt = os.path.join(TMP, f"{vk}_retouch.mov"); nf, hits = retouch(base, rt, st)
         print(f"  retouch: face found in {hits}/{nf} frames"); base = rt
-    behind = bool(st["title"].get("behind_head")) and bool((ver.get("title") or {}).get("line1"))
+    behind = bool(st["title"].get("behind_head")) and bool((ver.get("title") or {}).get("line1")) and not (ver.get("title") or {}).get("in_front")   # in_front (Kurt, Dec 19, J0006): caps drawn over her hair when her head sits too high for behind-head
     assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions" if behind else "all", hold_last=tail))
     if behind:
         tlife = (ver.get("title") or {}).get("hold", st["title"]["hold"]) + 0.2
