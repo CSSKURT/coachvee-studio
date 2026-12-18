@@ -236,6 +236,8 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
     W, H = st["size"]; c = st["caption"]; t = st["title"]; ev = []
     key = (f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}"
            f"\\fs{c['key_size']}\\c{ass_color(c['key_color'])}}}")
+    keyw = key.replace(f"\\c{ass_color(c['key_color'])}", f"\\c{ass_color(c.get('color', '#FFFFFF'))}")   # key word in white where it would sit on red (Kurt, Dec 19)
+    white = R.get("key_white", [])   # recipe: [[s, e], ...] source seconds where her clothes are red
     keysh = f"{{\\fn{c['key_font']}\\i{1 if c['key_italic'] else 0}\\b{1 if c['key_bold'] else 0}\\fs{c['key_size']}}}"
     sb = c.get("shadow_blur", 0); sa = c.get("shadow_alpha", "A0"); ox, oy = c.get("shadow_offset", [0, 3])
     shstyle = f"\\shad0\\bord0\\c&H000000&\\1a&H{sa}&\\blur{sb}"
@@ -252,13 +254,13 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
             if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
             a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut
             if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
-            words = [(x[0], x[1]) for x in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
+            words = [(x[0], (2 if any(a <= x[2] <= b for a, b in white) else 1) if x[1] else 0) for x in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
             # each line is its own event, anchored on its baseline (\\an2): tight, even leading whatever the fonts
             rows = [words[:br], words[br:]] if br else [words]
             lead = int(c["size"] * c.get("leading", 1.08)); base_y = c["y"] + int(c["size"] * 0.45)
             for j, rw in enumerate(rows):
                 yj = base_y - (len(rows) - 1 - j) * lead
-                txt = " ".join((key + w + "{\\r}") if k else w for (w, k) in rw)
+                txt = " ".join(((keyw if k == 2 else key) + w + "{\\r}") if k else w for (w, k) in rw)
                 if sb:   # soft shadow = a blurred dark copy underneath (every reset re-applies the shadow look)
                     sh = " ".join((keysh + w + "{\\r" + shstyle + "}") if k else w for (w, k) in rw)
                     ev.append(f"Dialogue: 0,{ts(a0)},{ts(a1)},Cap,,0,0,0,,{{\\an2{mv(W//2+ox, yj+oy)}{shstyle}}}{sh}")
@@ -273,7 +275,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
         lines = [x.strip().upper() for x in ti["line1"].split("\n") if x.strip()]
         fit = lambda ls: fit_size(ls, os.path.join(FONTS, t.get("font_file", "")), t["size"], t["squeeze"], W, t.get("fit_share", 0.84), t["spacing"]) if t.get("font_file") else t["size"]
         fs1 = fit(lines)
-        if head_top:   # the caps must be readable in the first 3 s: keep them above her head
+        if head_top and not ti.get("keep_lines"):   # keep_lines (Kurt, Dec 19): big 2-line caps even if they overlap her hair; the caps must be readable in the first 3 s: keep them above her head
             if (len(lines) - 1) * fs1 * t["line_gap"] + fs1 * 0.82 > head_top + 10 - y: y = min(y, 80)   # tight space: go higher first
             room = head_top + 10 - y; caps = lambda ls, f: (len(ls) - 1) * f * t["line_gap"] + f * 0.82
             r2 = t.get("line2_max_ratio", 0.85) * (0.8 - t["line2_overlap"]) if ti.get("line2") and not t.get("line2_front") else 0   # script line hangs below the caps

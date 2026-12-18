@@ -64,3 +64,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: Captions: the story editor's phrase breaks (and ' / ' inside an English phrase) always end a line; a red key phrase is never split. Found by QC on J0007.
 - 2026-12-19: Sound: a true-peak limiter after the loudness step keeps every reel's peak under -1 dBFS (J0008 A hit -0.6). Found by QC.
 - 2026-12-19: Fixed: the repeated-frame guard at cut joins (and the PICTURE HELD log line) had been commented out by accident since 30627c0. Found by QC on J0006.
+- 2026-12-19: Key words turn white over red clothes (recipe key_white); title keep_lines keeps the big two-line caps when her head is high. Kurt, J0006.
