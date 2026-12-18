@@ -141,27 +141,38 @@ def timed_pairs(c, s0):
     return [tuple(x) for x in out]
 
 def chunks(tt, cap):
-    """Captions, one line at a time (Kurt, Dec 18). A line ends at a sentence mark, at a comma (if it has 2+ words),
-    or when the next word would not fit. It never ends on a word that leads into the next one ("do", "the", "not":
-    cap['no_end_words']), and never leaves one word alone before a comma or full stop: those words move down."""
-    weak = set(cap.get("no_end_words", [])); out, cur = [], []
-    full = lambda g: len(g) > cap["max_words"] or len(" ".join(x[0] for x in g)) > cap["max_chars"]
+    """Captions, one line at a time (Kurt, Dec 18). The words are first split into phrases (a sentence mark, a comma
+    after 2+ words, or the end of a translated phrase pair ends one). Each phrase is then broken into lines by looking
+    at the WHOLE phrase at once and picking the breaks with the lowest cost: a line must fit (max_words / max_chars),
+    never ends on a word that leads into the next one (cap['no_end_words']: "do", "the", "a", "your"...), and never
+    leaves one word alone. Example: (So, moving forward | or breaking up is | not such a bad thing.)"""
+    weak = set(cap.get("no_end_words", []))
     ends = lambda w: re.search(r"[.?!:;][\"']?$", w) is not None
     comma = lambda w: re.search(r",[\"']?$", w) is not None
-    for j, tok in enumerate(tt):
-        if cur and full(cur + [tok]):
-            k = j
-            while k < len(tt) and not (ends(tt[k][0]) or comma(tt[k][0])): k += 1
-            def cost(b):   # where to end this line: never on a lead-in word, never 1 word alone, keep the rest of the phrase together
-                line, rest = cur[:b], cur[b:] + [tok]
-                return ((10 if norm(line[-1][0]) in weak else 0) + (6 if len(line) == 1 else 0) + (8 if full(rest) else 0)
-                        + (5 if len(cur[b:] + tt[j:k + 1]) == 1 else 0) + 0.5 * (len(cur) - b))
-            b = min(range(1, len(cur) + 1), key=cost)
-            out.append(cur[:b]); cur = cur[b:]
-            if cur and full(cur + [tok]): out.append(cur); cur = []
+    fits = lambda g: len(g) <= cap["max_words"] and len(" ".join(x[0] for x in g)) <= cap["max_chars"]
+    phrases, cur = [], []
+    for tok in tt:
         cur.append(tok)
-        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or (len(tok) > 4 and tok[4]): out.append(cur); cur = []
-    if cur: out.append(cur)
+        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or (len(tok) > 4 and tok[4]): phrases.append(cur); cur = []
+    if cur: phrases.append(cur)
+    out = []
+    for ph in phrases:
+        n = len(ph); INF = float("inf")
+        def cost(i, j):   # one line = ph[i:j]
+            g = ph[i:j]
+            if not fits(g) and len(g) > 1: return INF
+            c = 1.0 + 0.002 * len(" ".join(x[0] for x in g)) ** 2   # fewer lines, and evenly filled ones
+            if j < n and norm(g[-1][0]) in weak: c += 10
+            if len(g) == 1 and n > 1: c += 12 if j == n else 6
+            return c
+        best = [0.0] + [INF] * n; prev = [0] * (n + 1)
+        for j in range(1, n + 1):
+            for i in range(max(0, j - cap["max_words"] - 1), j):
+                v = best[i] + cost(i, j)
+                if v < best[j]: best[j], prev[j] = v, i
+        cuts, j = [], n
+        while j > 0: cuts.append((prev[j], j)); j = prev[j]
+        out += [ph[i:j] for i, j in reversed(cuts)]
     return out
 
 def sentence_chunks(tt, max_chars=44):
@@ -229,7 +240,7 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
         tt = timed_pairs(cut, s0) if isinstance(cut.get("en"), list) else timed_en(cut, s0) if en else timed_tokens(cut, s0)
         ch = chunks(tt, c) if c.get("one_line", True) or not en else sentence_chunks(tt)
         for i, grp in enumerate(ch):
-            a0 = o0 + (grp[0][2] - s0); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
+            a0 = max(o0, o0 + (grp[0][2] - s0)); a1 = o0 + ((ch[i + 1][0][2] if i + 1 < len(ch) else grp[-1][3] + 0.15) - s0)
             a1 = min(a1, o0 + (cut["_e"] - s0)); a1 = max(a1, a0 + (0.5 if en else 0.25))
             if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
             a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut

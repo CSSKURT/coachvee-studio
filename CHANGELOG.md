@@ -58,3 +58,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: Handoff package for GitHub: beginner README (flow diagram, results, repo map), handoff/ (STYLE-GUIDE for editors, SETUP, FOR-AI-AGENTS, trial run 1 report + template for the next run, annotated screenshots and the script that makes them). Asked by Kurt.
 - 2026-12-19: Repo made PUBLIC. History scrubbed of the Sheet/Drive IDs, Coach Vee's login email and client-session descriptions; real IDs now live in CLAUDE.local.md (not committed). Asked by Kurt.
 - 2026-12-18: Three partner-show interviews (Too Hot For Podcast, Amigas, Life in Progress) added to the Footage Library, rows 9-11. Asked by Kurt.
+- 2026-12-19: Caption lines planned over the whole phrase (no word left alone, no line ending on a lead-in word; more lead-in words incl. 'never', 'such', 'who's', 'kasi'); a caption never starts before its cut. Found by QC on J0009 (Christmas run).
