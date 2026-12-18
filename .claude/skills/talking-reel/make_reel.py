@@ -140,6 +140,7 @@ def timed_pairs(c, s0):
         out[0][2] = c["s"]
     return [tuple(x) for x in out]
 
+SOFT_END = {"if", "when", "because", "and", "but", "or", "so", "as", "than", "kasi", "pero", "at"}   # joining words: a line may end on one if nothing better fits
 def chunks(tt, cap):
     """Captions, one line at a time (Kurt, Dec 18). The words are first split into phrases (a sentence mark, a comma
     after 2+ words, or the end of a translated phrase pair ends one). Each phrase is then broken into lines by looking
@@ -163,7 +164,7 @@ def chunks(tt, cap):
             g = ph[i:j]
             if not fits(g) and len(g) > 1: return INF
             c = 1.0 + 0.002 * len(" ".join(x[0] for x in g)) ** 2   # fewer lines, and evenly filled ones
-            if j < n and norm(g[-1][0]) in weak: c += 10
+            if j < n and norm(g[-1][0]) in weak: c += 6 if norm(g[-1][0]) in SOFT_END else 10   # "Especially if" is better than "in your"
             if len(g) == 1 and n > 1: c += 12 if j == n else 6
             return c
         best = [0.0] + [INF] * n; prev = [0] * (n + 1)

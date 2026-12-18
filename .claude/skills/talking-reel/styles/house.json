@@ -31,7 +31,7 @@
     "key_size": 80,
     "key_color": "#D9262E",
     "y": 1150,
-    "max_words": 5,
+    "max_words": 6,
     "max_chars": 26,
     "shadow": 3,
     "outline": 0,
