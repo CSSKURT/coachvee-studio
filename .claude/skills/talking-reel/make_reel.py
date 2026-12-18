@@ -481,7 +481,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
             idx = int(round(src * sfps)) if not slow_mo else -2 - f
             if f == starts[i] and not slow_mo and idx == last[0]: src += 1 / sfps; idx += 1   # a cut never opens on the picture the last one ended on
             rep[0] = rep[0] + 1 if idx == last[0] else 0; last[0] = idx
-            if rep[0] == 1: held.append(f / fps)
+            if rep[0] == 2: held.append(f / fps)   # 24 -> 30 fps shows some pictures twice (normal); 3 times = a visible hold
             img = frame(src, slow_mo)
             z = Z[j] * (1 + speed * tau)
             fx, fy = cuts[j].get("face") or cuts[j].get("_face") or FACE
