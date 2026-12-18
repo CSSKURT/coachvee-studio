@@ -159,7 +159,7 @@ def chunks(tt, cap):
     for tok in tt:
         cur.append(tok)
         soft = len(tok) > 4 and tok[4] and len(cur) > 1   # the editor's phrase (or " / ") ends a line; a one-word phrase joins the next
-        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or soft: phrases.append(cur); cur = []
+        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1 and len(tok) <= 4) or soft: phrases.append(cur); cur = []
     if cur: phrases.append(cur)
     out = []
     for ph in phrases:
