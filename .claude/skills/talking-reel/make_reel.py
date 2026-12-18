@@ -254,7 +254,8 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
             if i + 1 < len(ch): a1 = min(a1, o0 + (ch[i + 1][0][2] - s0))   # never two captions at once
             a1 = min(a1, o0 + (cut["_e"] - s0)) if a1 - a0 > 0.25 else a1   # never spill into the next cut
             if ci == len(tl) - 1 and i == len(ch) - 1 and hold_last: a1 = total + hold_last   # last line stays up until the hearts cover it
-            words = [(x[0], (2 if any(a <= x[2] <= b for a, b in white) else 1) if x[1] else 0) for x in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
+            onred = any(grp[0][2] < b and grp[-1][3] > a for a, b in white)   # the whole line, while it is on screen
+            words = [(x[0], (2 if onred else 1) if x[1] else 0) for x in grp]; br = two_lines(words) if en and not c.get("one_line", True) else None
             # each line is its own event, anchored on its baseline (\\an2): tight, even leading whatever the fonts
             rows = [words[:br], words[br:]] if br else [words]
             lead = int(c["size"] * c.get("leading", 1.08)); base_y = c["y"] + int(c["size"] * 0.45)
