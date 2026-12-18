@@ -153,7 +153,8 @@ def chunks(tt, cap):
     phrases, cur = [], []
     for tok in tt:
         cur.append(tok)
-        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or (len(tok) > 4 and tok[4]): phrases.append(cur); cur = []
+        soft = len(tok) > 4 and tok[4] and len(cur) > 1 and norm(tok[0]) not in weak   # a translated phrase ends a line only if it can stand alone
+        if ends(tok[0]) or (comma(tok[0]) and len(cur) > 1) or soft: phrases.append(cur); cur = []
     if cur: phrases.append(cur)
     out = []
     for ph in phrases:
