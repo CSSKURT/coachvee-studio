@@ -407,7 +407,7 @@ def clean_source():
         if prev is not None: dup += np.abs(g - prev).mean() < 0.15   # an exact repeat (still moments are rarely this identical)
         prev = g; n += 1
     cap.release()
-    if n < 50 or not (0.12 < dup / n < 0.3): return SRC   # no pulldown pattern: use the source as is
+    if n < 50 or not (0.1 <= dup / n < 0.3): return SRC   # pulldown measures ~0.12-0.2 (J0014 measured exactly 0.120 and was missed)   # no pulldown pattern: use the source as is
     print(f"  source repeats every 5th frame ({dup}/{n}): removing them (24 fps picture)")
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", SRC, "-vf", "decimate", "-an", "-c:v", "libx264", "-crf", "12", "-preset", "fast", out])
     open(key, "w").write(k); return out
@@ -485,7 +485,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
                 small[k] = cv2.cvtColor(cv2.resize(f, (f.shape[1] // 8, f.shape[0] // 8), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
         if len(small) > 16:
             for k in sorted(small)[:-8]: del small[k]
-        return a in small and b in small and float(cv2.absdiff(small[a], small[b]).mean()) < st.get("same_pic_diff", 0.35)
+        return a in small and b in small and float(cv2.absdiff(small[a], small[b]).mean()) < st.get("same_pic_diff", 0.12)   # a true repeat measures ~0.06, a still-but-live picture >= 0.18 (J0015 B stuttered at 0.35)
     for i in range(len(cuts)):
         for f in range(starts[i], starts[i + 1]):
             tau = (f - starts[i]) * fr; j = i
