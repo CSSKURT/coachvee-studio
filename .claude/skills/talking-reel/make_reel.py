@@ -476,6 +476,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
                             "-preset", "medium", "-c:a", "pcm_s16le", "-shortest", out], stdin=subprocess.PIPE)
     starts = [int(round(o0 * fps)) for (_, o0, _) in timeline] + [int(round(talk * fps))]
     fh = st["face_height"]; rep, last, held = [0], [-1], []
+    DBG = open(os.environ["YTS_DEBUG_IDX"], "w") if os.environ.get("YTS_DEBUG_IDX") else None   # debug: one line per output frame
     small = {}
     def same_pic(a, b):   # True when two source frames show the same picture (no movement at all)
         for k in (a, b):
@@ -495,6 +496,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
             same = not slow_mo and (idx == last[0] or (idx == last[0] + 1 and same_pic(idx, last[0])))   # two source frames can hold one picture (left after decimate, J0008)
             if same and rep[0] >= 1: src += 1 / sfps; idx += 1; same = idx == last[0] + 1 and same_pic(idx, last[0])   # a picture would show a 3rd time: step on
             rep[0] = rep[0] + 1 if same else 0; last[0] = idx
+            if DBG: DBG.write(f"{f} cut{i} tau={tau:.3f} src={src:.4f} idx={idx} slow={slow_mo} same={same}\n")
             if rep[0] == 2: held.append(f / fps)   # 24 -> 30 fps shows some pictures twice (normal); 3 times = a visible hold
             img = frame(src, slow_mo)
             z = Z[j] * (1 + speed * tau)
