@@ -466,7 +466,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
     cache = {}
     def frame(t, blend=False):   # blend = slow motion: mix the two nearest frames so it glides instead of stuttering
         pos = t * sfps
-        if not blend: return get(int(round(pos)))
+        if not blend: return get(int(pos + 0.5 + 1e-3))
         i0 = int(pos); a = pos - i0; f0 = get(i0)
         if a < 0.1 or any(i0 / sfps - fr <= x <= (i0 + 1) / sfps + 2 * fr for x in SC): return f0   # never mix in a frame from across a camera change (ghost frame, Kurt Dec 18)
         f1 = get(i0 + 1); return f0 if f1 is None else cv2.addWeighted(f0, 1 - a, f1, a, 0)
@@ -491,7 +491,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
         for f in range(starts[i], starts[i + 1]):
             tau = (f - starts[i]) * fr; j = i
             src, slow_mo = source_for(i, tau)
-            idx = int(round(src * sfps)) if not slow_mo else -2 - f
+            idx = int(src * sfps + 0.5 + 1e-3) if not slow_mo else -2 - f   # half-frame cut points: always round the same way (round() flipped: stutter, J0013/J0015)
             if f == starts[i] and not slow_mo and idx == last[0]: src += 1 / sfps; idx += 1   # a cut never opens on the picture the last one ended on
             same = not slow_mo and (idx == last[0] or (idx == last[0] + 1 and same_pic(idx, last[0])))   # two source frames can hold one picture (left after decimate, J0008)
             if same and rep[0] >= 1: src += 1 / sfps; idx += 1; same = idx == last[0] + 1 and same_pic(idx, last[0])   # a picture would show a 3rd time: step on

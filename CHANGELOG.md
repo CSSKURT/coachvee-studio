@@ -71,3 +71,4 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-19: Render loop treats two source frames that hold one picture as a repeat, so it never shows 3 times (J0008 hold at 34.1 s). Found by QC.
 - 2026-12-19: Captions never end a line on we're/they're/you're/we'll/you'll/they'll (Kurt's Dec 18 lead-in rule; found by QC on J0011 B).
 - 2026-12-19: Same-picture guard only fires on a true repeat (diff < 0.12; was 0.35, which skipped frames when she held still: J0015 B stutter). Pulldown clean-up also runs at a measured 0.10-0.12 repeat ratio (J0014).
+- 2026-12-19: Frame picking rounds half-frame cut points the same way every time (Python round() flipped between two frames: picture shown twice then skipped, J0013/J0015 B). Found with the new per-frame trace.
