@@ -6,6 +6,7 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-20: Titles: new editorial title drawn as one image; layout G is the house layout (tiny spaced lead, big caps, cherry script across the foot). Key word stays above her face, script off her face. `house.json` title.editorial. Asked by Kurt.
 - 2026-12-20: Retouch: lighter skin, stronger under-eye cover, and the cover follows her smoothly, also when she turns sideways. The sideways part was only rendered in J0010, not yet checked on a reel with a lot of profile. Asked by Kurt.
 - 2026-12-20: Music: a recipe can name the song's peak and it lands on the hearts; first cuts go out with no music (`PROMPTS.md`). Asked by Kurt.
+- 2026-12-23: Subtitles rest just above the bottom watermark on solo reels (`house.json` watermark.caption_y). Asked by Kurt.
 - 2026-12-23: Engine: watermark for solo reels (recipe `"watermark": "bottom"` or `"top"`, size and position in `house.json`; Kurt still to approve the still), and every export now has its metadata removed (GPS). A job can carry its own `max_len` when Kurt wants the whole video. Asked by Kurt.
 - 2026-12-23: Titles: a long script line hangs under the big word instead of across it, and a title can be pinned to the same spot in A and B. Found on J0018, Kurt still to approve.
 - 2026-12-23: Watermark added to the brand kit (Drive `4 BRAND KIT/Watermark`) with the rule: solo talking reels only, top or bottom. Engine support still to do. Asked by Kurt.

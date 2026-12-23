@@ -629,6 +629,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
 def render(vk, ver):
     t0 = time.time()
     st = load_style(ver.get("style", "house"), ver.get("style_overrides"))
+    if R.get("watermark") and R["watermark"] in st["watermark"].get("caption_y", {}): st["caption"]["y"] = st["watermark"]["caption_y"][R["watermark"]]   # captions rest just above the mark (Kurt, Dec 23)
     W, H = st["size"]; fps = st["fps"]
     name = f"{R['job']} v{R.get('round', 1)}{vk}"
     timeline, o, af = [], 0.0, []

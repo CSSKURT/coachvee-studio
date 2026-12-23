@@ -237,6 +237,9 @@
     "y": {
       "bottom": 1440,
       "top": 150
+    },
+    "caption_y": {
+      "bottom": 1318
     }
   },
   "_watermark": "Kurt, Dec 23: solo talking reels only. Turned on per job with recipe \"watermark\": \"bottom\" or \"top\". y = middle of the mark, in px; bottom sits under the captions and above Instagram's own buttons. crop = the part of the PNG with the letters.",
