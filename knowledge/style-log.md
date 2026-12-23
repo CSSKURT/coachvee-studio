@@ -81,6 +81,7 @@ How to use it:
 | Dec 24 | Single bestie reel v1 → snow | "the snow fall should come from above" | Snow transitions fall from the top of the frame down, never sideways or from mid-frame | bestie job renderer |
 | Dec 24 | Single bestie reel v1 → CTA | "The matchmaking consult should be the cta at the end but just has snowfall, take it from the brand kit" | Always use the brand kit end card, never a newly designed one; Christmas reels add snow on top | brand-kit/endcards |
 | Dec 24 | Single bestie reel v1 → photos | "These two pictures should be the first ones, remove the third screenshot i attached a new one to replace it" | Kiss and church arch open the montage; church exit out, reception photo in | bestie job renderer |
+| Dec 24 | Single bestie reel v2 → handwriting | "fix the subtle inconsistencies on the handwritting, i can see the lines and pencil are not the same" | Ink now comes out exactly at the pen tip; tip and ink are the same red; still paper. Check AI-made clips frame by frame for this before using them | bestie job renderer |
 
 ## Lessons from Dec 18 (how to take Kurt's notes)
 - **An approved rule stands until Kurt changes it in so many words.** The hearts-over-the-last-sentence ending was approved on J0002; a note about "breathing" was read as a reason to invent a new ending (pause, then extra shots). It wasn't.
