@@ -334,12 +334,14 @@ def title_png(base, ti, st, out_png):
         kw = "".join(c for c in unicodedata.normalize("NFD", key.upper()) if unicodedata.category(c) != "Mn")   # "remove the dashes on top of the E's"
         fk = fit(kw, ed.get("key_font", "BodoniModa.ttf"), 240, W * 0.88)
         while top + 60 + fk.size * 0.72 > brow and fk.size > 120: fk = F(ed.get("key_font", "BodoniModa.ttf"), fk.size - 8)
+        if ti.get("key_size"): fk = F(ed.get("key_font", "BodoniModa.ttf"), ti["key_size"])   # fixed size: keeps the title identical in A and B
         yk = top + 60 + fk.size * 0.72
         if lead:
             sp = "  ".join(" ".join(w) for w in lead.upper().split()); fl = fit(sp, "PlayfairDisplay.ttf", 38, W * 0.75)
             ktop = fk.getbbox(kw, anchor="ms")[1] + yk; lbot = fl.getbbox(sp, anchor="ms")[3]
             ops.append(((W // 2, int(ktop - lbot - ed.get("lead_gap", 16))), sp, fl, main, "ms"))
         ops.append(((W // 2, yk), kw, fk, main, "ms")); fs = fit(scr, "PinyonScript-Regular.ttf", 150 if len(scr) <= 10 else 120, W * 0.62); ys = yk + 20
+        if scr and fs.getlength(scr) > 0.6 * fk.getlength(kw): ys = yk + ti.get("script_dy", 62)   # a long script line hangs under the caps' foot, or the caps can't be read (J0018)
     elif lay == "F":
         sp = " ".join(lead.upper()); fk = fit(key.upper(), ed.get("key_font_F", "BodoniModa-BlackDisplay.ttf"), 210, W * 0.86)
         while top + 60 + fk.size * 0.8 > brow and fk.size > 110: fk = F(ed.get("key_font_F", "BodoniModa-BlackDisplay.ttf"), fk.size - 8)
@@ -365,6 +367,7 @@ def title_png(base, ti, st, out_png):
             cov = float((0 if lay == "G" else person[y0:y1, x0:x1].mean()) + 4 * face[y0:y1, x0:x1].mean())   # G: the script lies across the caps like the approved mockup; only her face is off-limits
             sc = cov * 3 + abs(x - (W / 2 + (120 if lay == "G" else ed.get("pop_bias", 220)))) / W * ed.get("pop_bias_weight", 0.6) + (1 - shrink) * 0.4   # Kurt: keep it to the right; stay big if it can
             sc += (ys - yy) / 400   # stay at its own place if it can
+            if ti.get("script_x") and (abs(x - ti["script_x"]) > 5 or yy != ys or shrink != 1.0): continue   # placed by hand: same spot in A and B
             if best is None or sc < best[0]: best = (sc, x, fz, yy)
         xs = best[1]; ops.append(((xs, best[3]), scr, best[2], pop, "ms"))
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -670,8 +673,9 @@ def render(vk, ver):
         total = T0 + cov + (gd - COVER)
     else:
         _, _, ecd = probe(ENDCARD); tail = 0.0; T0 = talk - st["endcard_fade"]; total = talk + ecd - st["endcard_fade"]
-    if total > MAX_LEN + 0.05:
-        sys.exit(f"STOP: {name} would be {total:.1f} s; the limit is {MAX_LEN:.0f} s with the end card. Cut {total - MAX_LEN:.1f} s of talk.")
+    lim = R.get("max_len", MAX_LEN)   # one job only, when Kurt asks for the whole video (J0018)
+    if total > lim + 0.05:
+        sys.exit(f"STOP: {name} would be {total:.1f} s; the limit is {lim:.0f} s with the end card. Cut {total - lim:.1f} s of talk.")
     if st["retouch"]["on"] and not a.no_retouch:
         rt = os.path.join(TMP, f"{vk}_retouch.mov"); nf, hits = retouch(base, rt, st)
         print(f"  retouch: face found in {hits}/{nf} frames"); base = rt
@@ -728,6 +732,12 @@ def render(vk, ver):
                  f"[c0][tp]overlay=x=0:y='{ri}*max(0\\,1-t/{fi})':eof_action=pass:format=auto,format=yuv420p[t];")
     else:
         front = f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];"
+    wm = R.get("watermark"); wmin = []   # solo reels only (Kurt, Dec 23): "bottom" or "top"; under the hearts and the end card
+    if wm:
+        w = st["watermark"]; wmin = ["-i", w["file"]]; wi = 4 if behind or edt else 3
+        if wm not in w["y"]: sys.exit(f"STOP: watermark must be one of {list(w['y'])}, not '{wm}'.")
+        front = front[:-4] + "[tw];" + (f"[{wi}:v]format=rgba,crop={w['crop']},scale={w['width']}:-1:flags=lanczos,colorchannelmixer=aa={w['opacity']}[wm];"
+                 f"[tw][wm]overlay=x=(W-w)/2:y={w['y'][wm]}-h/2:format=auto,format=yuv420p[t];")
     if GS:   # her last frame holds under the hearts; hearts sped up, keyed, then the card plays out
         vgraph = (front +
                   f"[t]tpad=stop_mode=clone:stop_duration={total - talk + 0.1:.3f}[tp];"
@@ -739,8 +749,8 @@ def render(vk, ver):
         vgraph = (front +
               f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"
               f"[t][c]xfade=transition=fade:duration={fd}:offset={talk - fd:.3f}[v];[2:a]{ln},aresample=48000[a]")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + (["-loop", "1", "-t", f"{st['title']['hold'] + 0.5:.2f}", "-i", tpng] if edt and not behind else []) + ["-filter_complex", vgraph,
-         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + (["-loop", "1", "-t", f"{st['title']['hold'] + 0.5:.2f}", "-i", tpng] if edt and not behind else []) + wmin + ["-filter_complex", vgraph,
+         "-map", "[v]", "-map", "[a]", "-map_metadata", "-1", "-map_chapters", "-1", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
     # contact sheet for QC
     sheet = os.path.join(OUT, name + " sheet.jpg"); _, _, d = probe(out)

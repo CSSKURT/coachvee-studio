@@ -229,6 +229,17 @@
   "zoom_move": {
     "speed": 0.012
   },
+  "watermark": {
+    "file": "S:/yt-shorts/brand-kit/watermark/coach-vee-watermark.png",
+    "crop": "1276:297:362:138",
+    "width": 450,
+    "opacity": 1.0,
+    "y": {
+      "bottom": 1440,
+      "top": 150
+    }
+  },
+  "_watermark": "Kurt, Dec 23: solo talking reels only. Turned on per job with recipe \"watermark\": \"bottom\" or \"top\". y = middle of the mark, in px; bottom sits under the captions and above Instagram's own buttons. crop = the part of the PNG with the letters.",
   "vignette": "vignette=angle=0.32",
   "_vignette": "Super subtle (Kurt, Dec 18). ffmpeg vignette angle: 0.63 is the default (strong), 0 is none.",
   "enhance": "hqdn3d=1.2:1.2:3:3,cas=strength=0.5",
