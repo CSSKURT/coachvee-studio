@@ -405,7 +405,7 @@ def retouch(src, dst, st):
     lut = (255 * (1 - (1 - np.arange(256) / 255) ** gl)).astype(np.float32) if gl != 1.0 else None
     cap = cv2.VideoCapture(src)
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
-                            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", src, "-map", "0:v", "-map", "1:a",
+                            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", src, "-map", "0:v", "-map", "1:a"] + (["-vf", "scale=out_color_matrix=bt601:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp"] if st.get("true_color") else []) + [
                             "-c:v", "libx264", "-crf", "14", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", dst],
                            stdin=subprocess.PIPE)
     i = 0; hits = 0
@@ -584,6 +584,7 @@ def render_video(cuts, timeline, talk, st, wav, out):
         if a < 0.1 or any(i0 / sfps - fr <= x <= (i0 + 1) / sfps + 2 * fr for x in SC): return f0   # never mix in a frame from across a camera change (ghost frame, Kurt Dec 18)
         f1 = get(i0 + 1); return f0 if f1 is None else cv2.addWeighted(f0, 1 - a, f1, a, 0)
     vf = ",".join(x for x in [st.get("enhance"), st["grade"], st.get("vignette"), "format=yuv420p"] if x)
+    if st.get("true_color"): vf = "scale=out_color_matrix=bt601:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p," + vf   # no rounding loss
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}",
                             "-r", str(fps), "-i", "-", "-i", wav, "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "14",
                             "-preset", "medium", "-c:a", "pcm_s16le", "-shortest", out], stdin=subprocess.PIPE)
@@ -739,6 +740,9 @@ def render(vk, ver):
         if wm not in w["y"]: sys.exit(f"STOP: watermark must be one of {list(w['y'])}, not '{wm}'.")
         front = front[:-4] + "[tw];" + (f"[{wi}:v]format=rgba,crop={w['crop']},scale={w['width']}:-1:flags=lanczos,colorchannelmixer=aa={w['opacity']}[wm];"
                  f"[tw][wm]overlay=x=(W-w)/2:y={w['y'][wm]}-h/2:format=auto,format=yuv420p[t];")
+    if st.get("true_color"):   # our intermediates are BT.601; the reel is labelled BT.709 (= a green cast). Convert properly. Off in house style until Kurt says so (J0018, Dec 23)
+        assert front.count("[0:v]") == 1
+        front = front.replace("[0:v]", "[0:v]scale=in_color_matrix=bt601:in_range=tv:out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709,")
     if GS:   # her last frame holds under the hearts; hearts sped up, keyed, then the card plays out
         vgraph = (front +
                   f"[t]tpad=stop_mode=clone:stop_duration={total - talk + 0.1:.3f}[tp];"
@@ -754,8 +758,8 @@ def render(vk, ver):
     if fx:
         fxin = ["-i", st["outro_fx"][fx]]; xi = 3 + (1 if behind or edt else 0) + (1 if wm else 0); xs = T0 + 0.6 * cov_t
         assert vgraph.count("[v];") == 1
-        vgraph = vgraph.replace("[v];", "[v0];") + (f";color=white:s={W}x{H}:r={fps}:d={total - xs:.3f},format=yuv420p[xw];[{xi}:v]fps={fps},scale={W}:{H},trim=end={total - xs:.3f},"
-                  f"fade=t=in:st=0:d=0.8,format=gray[xm];[xw][xm]alphamerge,setpts=PTS-STARTPTS+{xs:.3f}/TB[xs];[v0][xs]overlay=eof_action=pass:format=auto,format=yuv420p[v]")
+        vgraph = vgraph.replace("[v];", "[v0];") + (f";color=white:s={W}x{H}:r={fps}:d={total - xs:.3f},scale=out_range=tv:out_color_matrix=bt709,format=yuv420p,setparams=range=tv:colorspace=bt709[xw];[{xi}:v]fps={fps},scale={W}:{H},trim=end={total - xs:.3f},"
+                  f"fade=t=in:st=0:d=0.8,format=gray[xm];[xw][xm]alphamerge,setparams=range=tv:colorspace=bt709,setpts=PTS-STARTPTS+{xs:.3f}/TB[xs];[v0][xs]overlay=eof_action=pass:format=auto,scale=out_color_matrix=bt709:out_range=tv:flags=bicubic+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p,setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709[v]")
     run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + (["-loop", "1", "-t", f"{st['title']['hold'] + 0.5:.2f}", "-i", tpng] if edt and not behind else []) + wmin + fxin + ["-filter_complex", vgraph,
          "-map", "[v]", "-map", "[a]", "-map_metadata", "-1", "-map_chapters", "-1", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])

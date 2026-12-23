@@ -73,6 +73,9 @@ How to use it:
 | Dec 23 | J0018 v1B → pacing | "it can still be tightened in pacing because certain ideas and topics are repeated by coach vee, some words are also cutoff" | Each idea is said once (talk 137 s → 79 s); cut points moved into the silence between words, checked against the sound, not only the word timings | J0018 recipe cuts |
 | Dec 23 | J0018 v1B → sound | "I also need you to isolate the voice, I hear the wind and the background noise"; "i also heard a phone rigntone in the background" | Her voice split from everything else (Demucs, the tool used for instrumentals) before editing | J0018 source_voice2.mp4 |
 | Dec 23 | J0018 → Christmas reels | "add a snow fall on the outro cta to have a festive theme, this will only affect reels for this occasion" | Soft snow over the end card only. Off unless a recipe has `"outro_fx": "snow"` | house.json outro_fx; make_reel.py |
+| Dec 23 | J0018 v2B → colour | "color grading is off, make it more natural" | Two causes: the house grade is tuned for podcast footage, and the export wrote colours in one standard but labelled them as another (green-yellow cast). This reel: true colour, light contrast, lighter skin lift. House style unchanged until Kurt decides | J0018 recipe style_overrides; make_reel.py `true_color` |
+| Dec 23 | J0018 v2B → stutter | "Coach also stutters in \"pabebe\"" | False start cut inside the word; check for half-said words, not only repeated ones | J0018 recipe cuts |
+| Dec 23 | J0018 → QC | "only fro this specific reel, for the future reels please still have qc" | QC skipped for J0018 only; every other reel keeps it | - |
 
 ## Lessons from Dec 18 (how to take Kurt's notes)
 - **An approved rule stands until Kurt changes it in so many words.** The hearts-over-the-last-sentence ending was approved on J0002; a note about "breathing" was read as a reason to invent a new ending (pause, then extra shots). It wasn't.

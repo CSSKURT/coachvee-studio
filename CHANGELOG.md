@@ -6,6 +6,7 @@ Routine job files (recipes, renders) don't go here.
 - 2026-12-20: Titles: new editorial title drawn as one image; layout G is the house layout (tiny spaced lead, big caps, cherry script across the foot). Key word stays above her face, script off her face. `house.json` title.editorial. Asked by Kurt.
 - 2026-12-20: Retouch: lighter skin, stronger under-eye cover, and the cover follows her smoothly, also when she turns sideways. The sideways part was only rendered in J0010, not yet checked on a reel with a lot of profile. Asked by Kurt.
 - 2026-12-20: Music: a recipe can name the song's peak and it lands on the hearts; first cuts go out with no music (`PROMPTS.md`). Asked by Kurt.
+- 2026-12-24: Engine: `true_color` option, so the finished reel matches the footage colours (exports had a green-yellow cast). On for J0018 only; house style unchanged until Kurt decides. Found after Kurt's colour note.
 - 2026-12-23: Snow over the end card for Christmas reels, only when a recipe says `"outro_fx": "snow"` (off for everything else). Asked by Kurt.
 - 2026-12-23: Subtitles rest just above the bottom watermark on solo reels (`house.json` watermark.caption_y). Asked by Kurt.
 - 2026-12-23: Engine: watermark for solo reels (recipe `"watermark": "bottom"` or `"top"`, size and position in `house.json`; Kurt still to approve the still), and every export now has its metadata removed (GPS). A job can carry its own `max_len` when Kurt wants the whole video. Asked by Kurt.
