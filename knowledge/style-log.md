@@ -76,6 +76,11 @@ How to use it:
 | Dec 23 | J0018 v2B → colour | "color grading is off, make it more natural" | Two causes: the house grade is tuned for podcast footage, and the export wrote colours in one standard but labelled them as another (green-yellow cast). This reel: true colour, light contrast, lighter skin lift. House style unchanged until Kurt decides | J0018 recipe style_overrides; make_reel.py `true_color` |
 | Dec 23 | J0018 v2B → stutter | "Coach also stutters in \"pabebe\"" | False start cut inside the word; check for half-said words, not only repeated ones | J0018 recipe cuts |
 | Dec 23 | J0018 → QC | "only fro this specific reel, for the future reels please still have qc" | QC skipped for J0018 only; every other reel keeps it | - |
+| Dec 24 | J0018 v3B → sound | "0:48 - 0:55 is the phone ringtone" | Ringtone notes filtered out of the voice; picture unchanged. v4B **approved** | J0018 source audio |
+| Dec 24 | Single bestie reel v1 → intro | "the intro should be a little quicker" | Writing sped up, cut comes 3 beats sooner; the music moves with it so the cut still lands on the beat | bestie job renderer |
+| Dec 24 | Single bestie reel v1 → snow | "the snow fall should come from above" | Snow transitions fall from the top of the frame down, never sideways or from mid-frame | bestie job renderer |
+| Dec 24 | Single bestie reel v1 → CTA | "The matchmaking consult should be the cta at the end but just has snowfall, take it from the brand kit" | Always use the brand kit end card, never a newly designed one; Christmas reels add snow on top | brand-kit/endcards |
+| Dec 24 | Single bestie reel v1 → photos | "These two pictures should be the first ones, remove the third screenshot i attached a new one to replace it" | Kiss and church arch open the montage; church exit out, reception photo in | bestie job renderer |
 
 ## Lessons from Dec 18 (how to take Kurt's notes)
 - **An approved rule stands until Kurt changes it in so many words.** The hearts-over-the-last-sentence ending was approved on J0002; a note about "breathing" was read as a reason to invent a new ending (pause, then extra shots). It wasn't.
