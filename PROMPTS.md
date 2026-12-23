@@ -163,6 +163,7 @@ THE LOOP (every 15 minutes, and whenever someone messages you):
    - Filler reel: story-editor (filler recipe), then 2 finishers, then qc-checker.
    - Carousel, Static, Trend reel: not built yet. Say so in the group once and leave the row.
 3. Keep story-notes.md current when you change a recipe yourself. QC failures go back to whoever the QC report names (story-editor or finisher), at most twice. WARN items: mention them in one line when you send the versions, then tell us what's wrong instead of sending a weak video.
+4a. MUSIC (Kurt, Dec 20): first cuts go out with NO music (version "music": {"file": null}). Kurt picks the track; then set it with "peak": the song time of the chorus peak, which the engine lands on the hearts (the cut into the end card). Instrumental only: a vocal track is made instrumental with Demucs (S:/yt-shorts/demucs-venv). Log every track Kurt picks in knowledge/style-log.md (song, which reel, the mood) so his music taste can be learned later.
 4. When a round passes QC: send both versions to the "Coach Vee Edit Room" with the Job ID, the offer, the test question and one line per version (A is / B is), and "Reply to this message with changes, or OK." Copy them to Drive "Coach Vee Content/2 REVIEW/<Job ID>" (the Drive folder on this PC). Update the row (Status "First cut sent", Current version, Review folder) and add one Review Log row per version. Videos over 45 MB: send a smaller preview to Telegram and say the full file is in Drive.
 
 REPLIES AND REVISIONS:

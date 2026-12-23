@@ -299,6 +299,91 @@ def build_ass(st, ver, timeline, total, part="all", hold_last=0.0, head_top=None
             ev.append(f"Dialogue: 3,{ts(0.15)},{ts(hold)},Script,,0,0,0,,{{\\move({W//2},{y2+r},{W//2},{y2},0,{fi})\\fad({fi},{fo}){blur}\\fs{fs2}{al}}}{ti['line2']}")
     return ass_header(st) + "\n".join(ev) + "\n"
 
+# ---------- editorial title (Kurt, Dec 20): neutral main title + one line that pops, laid out around how she is framed ----------
+def title_png(base, ti, st, out_png):
+    """Draws the title as one transparent PNG (exactly the approved mockup look). Layout 'A' = small italic lead,
+    giant caps key word, script pop line; 'F' = spaced small caps lead, heavy caps key word, script pop line.
+    Main text is neutral cream; the script line is the pop colour and slides sideways to where it covers her least."""
+    import cv2, numpy as np, mediapipe as mp
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    from mediapipe.tasks.python import vision, BaseOptions
+    t = st["title"]; ed = t.get("editorial", {}); W, H = st["size"]
+    seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
+        base_options=BaseOptions(model_asset_path=os.path.join(MP, "selfie_multiclass_256x256.tflite")), output_confidence_masks=True))
+    person = np.zeros((H, W), np.float32); face = np.zeros((H, W), np.float32); n = 0
+    for at in np.arange(0.3, t["hold"], 0.7):   # where she is over the title's whole life (shots change under it), not one frame
+        fr = os.path.join(TMP, os.path.basename(out_png) + f"_f{at:.1f}.png")
+        run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{at:.2f}", "-i", base, "-frames:v", "1", fr])
+        img = cv2.imread(fr)
+        if img is None: continue
+        cm = [cv2.resize(c.numpy_view().astype(np.float32), (W, H)) for c in seg.segment(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(img, cv2.COLOR_BGR2RGB))).confidence_masks]
+        person = np.maximum(person, 1 - cm[0]); face = np.maximum(face, cm[3]); n += 1; grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    F = lambda n, sz: ImageFont.truetype(os.path.join(FONTS, n), sz)
+    def fit(txt, n, size, maxw):
+        while F(n, size).getlength(txt) > maxw and size > 20: size -= 4
+        return F(n, size)
+    hexc = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+    main, pop = hexc(ed.get("color", "#F6EEE2")), hexc(ti.get("pop", ed.get("pop", "#C8102E")))
+    top = ti.get("y", ed.get("top", 140)); lay = ti.get("layout", ed.get("layout", "A"))
+    lead, key, scr = ti.get("lead", ""), ti["key"], ti.get("line2", "")
+    fr_rows = np.where((face[:, W // 8: W * 7 // 8] > 0.5).mean(axis=1) > 0.01)[0]
+    brow = int(fr_rows[0]) - ed.get("face_margin", 25) if len(fr_rows) else H   # highest her face gets in any shot under the title: caps stay above it
+    ops = []
+    if lay == "G":   # Kurt Dec 20 house title: tiny spaced caps lead set tight on top, big caps word with no accents, script laid across the caps' foot
+        import unicodedata
+        kw = "".join(c for c in unicodedata.normalize("NFD", key.upper()) if unicodedata.category(c) != "Mn")   # "remove the dashes on top of the E's"
+        fk = fit(kw, ed.get("key_font", "BodoniModa.ttf"), 240, W * 0.88)
+        while top + 60 + fk.size * 0.72 > brow and fk.size > 120: fk = F(ed.get("key_font", "BodoniModa.ttf"), fk.size - 8)
+        yk = top + 60 + fk.size * 0.72
+        if lead:
+            sp = "  ".join(" ".join(w) for w in lead.upper().split()); fl = fit(sp, "PlayfairDisplay.ttf", 38, W * 0.75)
+            ktop = fk.getbbox(kw, anchor="ms")[1] + yk; lbot = fl.getbbox(sp, anchor="ms")[3]
+            ops.append(((W // 2, int(ktop - lbot - ed.get("lead_gap", 16))), sp, fl, main, "ms"))
+        ops.append(((W // 2, yk), kw, fk, main, "ms")); fs = fit(scr, "PinyonScript-Regular.ttf", 150 if len(scr) <= 10 else 120, W * 0.62); ys = yk + 20
+    elif lay == "F":
+        sp = " ".join(lead.upper()); fk = fit(key.upper(), ed.get("key_font_F", "BodoniModa-BlackDisplay.ttf"), 210, W * 0.86)
+        while top + 60 + fk.size * 0.8 > brow and fk.size > 110: fk = F(ed.get("key_font_F", "BodoniModa-BlackDisplay.ttf"), fk.size - 8)
+        yk = top + 60 + fk.size * 0.8
+        if lead: ops.append(((W // 2, top + 55), sp, fit(sp, "PlayfairDisplay.ttf", 40, W * 0.8), main, "ms"))
+        ops.append(((W // 2, yk), key.upper(), fk, main, "ms")); fs = fit(scr, "PinyonScript-Regular.ttf", 104, W * 0.7); ys = yk + 95
+    else:
+        fk = fit(key.upper(), ed.get("key_font", "BodoniModa.ttf"), 250, W * 0.88)
+        while top + 70 + fk.size * 0.75 > brow and fk.size > 120: fk = F(ed.get("key_font", "BodoniModa.ttf"), fk.size - 8)   # never over her face
+        yk = top + 70 + fk.size * 0.75
+        if lead:   # the lead line sits a clear gap above the caps' real top (accents like RÉSUMÉ included)
+            fl = fit(lead, "PlayfairDisplay-Italic.ttf", 84, W * 0.7)
+            ktop = fk.getbbox(key.upper(), anchor="ms")[1] + yk; lbot = fl.getbbox(lead, anchor="ms")[3]
+            ops.append(((W // 2, int(min(top + 60, ktop - lbot - 14))), lead, fl, main, "ms"))
+        ops.append(((W // 2, yk), key.upper(), fk, main, "ms")); fs = fit(scr, "PinyonScript-Regular.ttf", 140 if len(scr) <= 10 else 110, W * 0.62); ys = yk + 85   # a short pop line is set bigger so it reads
+    xs = W // 2
+    if scr:   # the pop line goes where it covers her least (her face counts 4x), nudged right (Kurt: "move it to the right more")
+        best = None
+        for shrink in (1.0, 0.9, 0.8, 0.7):   # too wide to clear her? make the script line smaller until it can sit off her head
+          fz = F("PinyonScript-Regular.ttf", int(fs.size * shrink)); wl = fz.getlength(scr)
+          for x, yy in ((x, yy) for x in range(int(wl / 2) + 40, int(W - wl / 2 - 40) + 1, 10) for yy in (ys, ys - 20, ys - 40)):   # it may also tuck up under the caps
+            x0, x1, y0, y1 = int(x - wl / 2), int(x + wl / 2), int(yy - fz.size * 0.75), int(yy + fz.size * 0.25)
+            cov = float((0 if lay == "G" else person[y0:y1, x0:x1].mean()) + 4 * face[y0:y1, x0:x1].mean())   # G: the script lies across the caps like the approved mockup; only her face is off-limits
+            sc = cov * 3 + abs(x - (W / 2 + (120 if lay == "G" else ed.get("pop_bias", 220)))) / W * ed.get("pop_bias_weight", 0.6) + (1 - shrink) * 0.4   # Kurt: keep it to the right; stay big if it can
+            sc += (ys - yy) / 400   # stay at its own place if it can
+            if best is None or sc < best[0]: best = (sc, x, fz, yy)
+        xs = best[1]; ops.append(((xs, best[3]), scr, best[2], pop, "ms"))
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sh = Image.new("L", (W, H), 0); g = ImageDraw.Draw(sh)
+    for xy, tx, f, c, a in ops: g.text(xy, tx, font=f, fill=255, anchor=a)
+    sh = sh.filter(ImageFilter.GaussianBlur(ed.get("shadow_blur", 9))).point(lambda v: int(v * ed.get("shadow", 0.45)))
+    im.paste(Image.new("RGBA", (W, H), (25, 18, 14, 255)), (0, 0), sh)
+    if scr:   # pop line on a dark wall: a soft cream glow behind it so the cherry reads (QC J0010: 2:1 on navy)
+        x0, y0 = int(xs - best[2].getlength(scr) / 2), int(best[3] - best[2].size * 0.8)
+        bg = grey[max(0, y0):y0 + int(best[2].size), max(0, x0):x0 + int(best[2].getlength(scr))]
+        if bg.size and bg.mean() < ed.get("dark_bg", 90):
+            gl = Image.new("L", (W, H), 0); ImageDraw.Draw(gl).text((xs, best[3]), scr, font=best[2], fill=255, anchor="ms")
+            gl = gl.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(8)).point(lambda v: int(v * ed.get("glow", 0.35)))   # Kurt: "make the glow ... subtle"
+            im.paste(Image.new("RGBA", (W, H), (246, 238, 226, 255)), (0, 0), gl)
+    d = ImageDraw.Draw(im)
+    for xy, tx, f, c, a in ops: d.text(xy, tx, font=f, fill=c + (255,), anchor=a)
+    im.save(out_png)
+    return lay, xs
+
 # ---------- under-eye retouch (MediaPipe face landmarks) ----------
 L_LID = [133, 155, 154, 153, 145, 144, 163, 7, 33]; L_CHEEK = [226, 31, 228, 229, 230, 231, 232, 233]
 R_LID = [362, 382, 381, 380, 374, 373, 390, 249, 263]; R_CHEEK = [446, 261, 448, 449, 450, 451, 452, 453]
@@ -307,8 +392,14 @@ def retouch(src, dst, st):
     from mediapipe.tasks.python import vision, BaseOptions
     lmk = vision.FaceLandmarker.create_from_options(vision.FaceLandmarkerOptions(
         base_options=BaseOptions(model_asset_path=os.path.join(MP, "face_landmarker.task")),
-        running_mode=vision.RunningMode.VIDEO, num_faces=1))
+        running_mode=vision.RunningMode.VIDEO, num_faces=1, min_face_detection_confidence=0.2,
+        min_face_presence_confidence=0.2, min_tracking_confidence=0.2))   # keep her face in three-quarter profile (QC J0012: lost in 227 frames)
     W, H = st["size"]; fps = st["fps"]; s = st["retouch"]["strength"]; lift = st["retouch"]["lift"]
+    gl = st["retouch"].get("skin_lift", 1.0)   # Kurt, Dec 20 (J0007): lighten her skin. Gamma-style midtone lift on skin only (1.0 = off)
+    seg = vision.ImageSegmenter.create_from_options(vision.ImageSegmenterOptions(
+        base_options=BaseOptions(model_asset_path=os.path.join(MP, "selfie_multiclass_256x256.tflite")),
+        running_mode=vision.RunningMode.VIDEO, output_confidence_masks=True)) if gl != 1.0 else None
+    lut = (255 * (1 - (1 - np.arange(256) / 255) ** gl)).astype(np.float32) if gl != 1.0 else None
     cap = cv2.VideoCapture(src)
     enc = subprocess.Popen(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24",
                             "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-i", src, "-map", "0:v", "-map", "1:a",
@@ -318,9 +409,19 @@ def retouch(src, dst, st):
     while True:
         ok, f = cap.read()
         if not ok: break
-        small = cv2.resize(f, (W // 2, H // 2))
+        small = f   # full size: a turned face is found far more often
         res = lmk.detect_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(small, cv2.COLOR_BGR2RGB)),
                                    int(i * 1000 / fps))
+        if seg is not None:   # skin = body skin + face skin classes, softened so no edge shows
+            cm = seg.segment_for_video(mp.Image(image_format=mp.ImageFormat.SRGB, data=cv2.cvtColor(small, cv2.COLOR_BGR2RGB)), int(i * 1000 / fps)).confidence_masks
+            sk = cv2.resize((cm[2].numpy_view() + cm[3].numpy_view()).astype(np.float32), (W, H))
+            sk = cv2.GaussianBlur(np.clip(sk, 0, 1), (31, 31), 0)[..., None]
+            f = (f.astype(np.float32) * (1 - sk) + lut[f] * sk).clip(0, 255).astype(np.uint8)
+            fm = cv2.resize(cm[3].numpy_view().astype(np.float32), (W, H)) > 0.5   # face-skin class: still found when she turns to profile
+            fc = (float(np.mean(np.nonzero(fm)[1])), float(np.mean(np.nonzero(fm)[0]))) if fm.sum() > 500 else None
+        else:
+            fc = None
+        if "pm" not in dir(): pm = None; pc = None   # previous frame's under-eye mask
         if res.face_landmarks:
             hits += 1; P = res.face_landmarks[0]
             pt = lambda k: (P[k].x * W, P[k].y * H)
@@ -333,6 +434,15 @@ def retouch(src, dst, st):
                 cv2.fillPoly(mask, [poly], 1.0)
             fw = abs(pt(454)[0] - pt(234)[0]); k = int(fw * 0.05) | 1
             mask = cv2.GaussianBlur(mask, (k * 2 + 1, k * 2 + 1), 0) * s
+            if pm is not None and pm.shape == mask.shape: mask = 0.35 * pm + 0.65 * mask   # Kurt Dec 20: "eyebag filter is glitching" - follow her smoothly, no frame-to-frame jumps
+            pm = mask; pc = fc
+        elif pm is not None:   # landmarks lost (profile): keep the cover on and move it with her face, never fade it off and on
+            if fc is not None and pc is not None:
+                pm = cv2.warpAffine(pm, np.float32([[1, 0, fc[0] - pc[0]], [0, 1, fc[1] - pc[1]]]), (W, H)); pc = fc
+            mask = pm   # face lost for a frame: fade the cover out, never switch it off at once
+        else:
+            mask = None
+        if mask is not None and mask.max() > 0.01:
             sm = cv2.bilateralFilter(f, 9, 40, 9).astype(np.float32) + lift
             f = (f.astype(np.float32) * (1 - mask[..., None]) + sm * mask[..., None]).clip(0, 255).astype(np.uint8)
         enc.stdin.write(f.tobytes()); i += 1
@@ -565,6 +675,11 @@ def render(vk, ver):
     if st["retouch"]["on"] and not a.no_retouch:
         rt = os.path.join(TMP, f"{vk}_retouch.mov"); nf, hits = retouch(base, rt, st)
         print(f"  retouch: face found in {hits}/{nf} frames"); base = rt
+    edt = (ver.get("title") or {}).get("key")   # editorial title (Dec 20): drawn as a PNG, captions keep the ASS path
+    if edt:
+        tpng = os.path.join(TMP, f"{vk}_title.png"); lay, sx = title_png(base, ver["title"], st, tpng)
+        print(f"  title: editorial layout {lay}, pop line centred at x={sx}")
+        ver = dict(ver); ver["title"] = None
     behind = bool(st["title"].get("behind_head")) and bool((ver.get("title") or {}).get("line1")) and not (ver.get("title") or {}).get("in_front")   # in_front (Kurt, Dec 19, J0006): caps drawn over her hair when her head sits too high for behind-head
     assf = os.path.join(TMP, f"{vk}.ass"); open(assf, "w", encoding="utf8").write(build_ass(st, ver, timeline, talk, "captions" if behind else "all", hold_last=tail))
     if behind:
@@ -579,6 +694,7 @@ def render(vk, ver):
     fd = st["endcard_fade"]; mix = os.path.join(TMP, f"{vk}_mix.wav")
     if mfile:   # music bed under the talk, ducked under her voice, then carried on (louder) under the end card instead of the card's own music
         mx = st.get("mix", {}); mv = mus.get("volume", mx.get("music", 0.22)); ov = mus.get("outro_volume", mx.get("outro", 0.5)); ms = mus.get("start", 0)
+        if "peak" in mus: ms = max(0.0, mus["peak"] - T0)   # Kurt, Dec 20: the chorus peak lands on the cut into the end card
         agraph = ("[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=whole_dur=" + f"{total:.3f}" + ",asplit[x0][sc];"
                   f"[1:a]atrim=start={ms}:duration={total:.3f},asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo,"
                   f"volume='if(lt(t,{T0:.3f}),{mv},{mv}+({ov}-{mv})*min(1,(t-{T0:.3f})/1.0))':eval=frame,"
@@ -605,6 +721,11 @@ def render(vk, ver):
                  f"[b1]ass='{fpath(tassf)}':fontsdir='{fpath(FONTS)}'[tl];"
                  f"[3:v]fps={fps},settb=AVTB,scale={W}:{H},format=gray[mt];[b2][mt]alphamerge[ps];"
                  f"[tl][ps]overlay=eof_action=pass:format=auto,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];")
+    elif edt:   # captions, then the title PNG fades/rises in and out on top
+        tt = st["title"]; th = tt["hold"]; fi = tt["fade"]; fo = tt["fade_out"]; ri = tt["rise"]
+        front = (f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}'[c0];"
+                 f"[3:v]fps={fps},format=rgba,trim=end={th:.3f},fade=t=in:st=0:d={fi}:alpha=1,fade=t=out:st={th - fo:.3f}:d={fo}:alpha=1[tp];"
+                 f"[c0][tp]overlay=x=0:y='{ri}*max(0\\,1-t/{fi})':eof_action=pass:format=auto,format=yuv420p[t];")
     else:
         front = f"[0:v]fps={fps},settb=AVTB,ass='{fpath(assf)}':fontsdir='{fpath(FONTS)}',format=yuv420p[t];"
     if GS:   # her last frame holds under the hearts; hearts sped up, keyed, then the card plays out
@@ -618,7 +739,7 @@ def render(vk, ver):
         vgraph = (front +
               f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"
               f"[t][c]xfade=transition=fade:duration={fd}:offset={talk - fd:.3f}[v];[2:a]{ln},aresample=48000[a]")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + ["-filter_complex", vgraph,
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + (["-loop", "1", "-t", f"{st['title']['hold'] + 0.5:.2f}", "-i", tpng] if edt and not behind else []) + ["-filter_complex", vgraph,
          "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
     # contact sheet for QC

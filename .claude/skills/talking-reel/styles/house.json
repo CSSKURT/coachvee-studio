@@ -16,10 +16,11 @@
   "_grade": "'Natural red pop' (Kurt picked red pop Dec 18, but skin must stay natural): +10% contrast, cooler shadows so the backdrop deepens, vibrance that boosts the backdrop and wardrobe more than skin (rbal 0.6). Measured on J0003: cheek saturation 26 -> 32 (red pop was 41), dress 47 -> 77. Old 'fresh' grade from OUTPUT433: eq=brightness=0.03:contrast=1.05:saturation=1.08,colorbalance=rm=0.03:bm=-0.02",
   "retouch": {
     "on": true,
-    "strength": 0.5,
-    "lift": 10
+    "strength": 0.85,
+    "lift": 16,
+    "skin_lift": 1.35
   },
-  "_retouch": "Subtle under-eye smoothing that follows her face (MediaPipe). strength 0-1, lift = brightening.",
+  "_retouch": "Under-eye smoothing that follows her face (MediaPipe): strength 0-1, lift = brightening. skin_lift = gamma lift on skin only (Kurt Dec 20, J0007: 'lighten up her skin and cover up her eyebags'; approved mockup: skin +19% brighter, strength 0.85, lift 16).",
   "caption": {
     "font": "Montserrat",
     "size": 68,
@@ -81,7 +82,13 @@
       "were",
       "be",
       "i",
-      "i'm", "we're", "they're", "you're", "we'll", "you'll", "they'll",
+      "i'm",
+      "we're",
+      "they're",
+      "you're",
+      "we'll",
+      "you'll",
+      "they'll",
       "you",
       "he",
       "she",
@@ -193,7 +200,18 @@
     "line2_fit_share": 0.62,
     "line2_file": "PinyonScript-Regular.ttf",
     "line2_max_ratio": 0.85,
-    "line2_front": true
+    "line2_front": true,
+    "editorial": {
+      "color": "#F6EEE2",
+      "pop": "#C8102E",
+      "layout": "G",
+      "top": 140,
+      "shadow": 0.45,
+      "shadow_blur": 9,
+      "pop_bias": 220,
+      "pop_bias_weight": 0.6
+    },
+    "_editorial": "Kurt, Dec 20 (reference: IG editorial titles). Used when a recipe title has 'key'. Main title neutral cream (#F6EEE2): small Playfair italic lead + giant Bodoni caps key word (layout A) or spaced caps lead + Bodoni Black key word (layout F). The second line (Pinyon script) is the one that pops: cherry #C8102E. It slides sideways to where it covers her least, nudged right. Soft dark shadow. Tight shots are framed wider in the proxy while the title is up."
   },
   "_title": "Kurt's title look (his 'Her first-date rule: white tablecloth only' edit): line 1 tall condensed serif caps (Bodoni Moda at its heaviest, high-contrast display cut (BodoniModa-BlackDisplay.ttf), squeezed to 80%), line 2 script (Pinyon Script) tucked over its bottom. Cream with a soft dark halo. Sits BEHIND her head: her hair and face are cut out with MediaPipe and laid back on top (behind_head). Fades in and rises, holds 6 s, fades. Since Dec 18 (Kurt: the title 'needs another 2nd line that supports the idea of the main title'): every title has a script line 2, drawn IN FRONT of her hair (line2_front) so the caps can stay big and behind her head. Dec 18: title caps in brand red #D9262E (from the 'red pop' option Kurt picked), script line stays cream.",
   "client_voice": {
