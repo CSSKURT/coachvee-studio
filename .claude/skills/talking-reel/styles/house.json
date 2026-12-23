@@ -229,6 +229,10 @@
   "zoom_move": {
     "speed": 0.012
   },
+  "_outro_fx": "Seasonal, only when a recipe says \"outro_fx\": \"snow\" (Kurt, Dec 23: Christmas reels only). Falls over the end card, never over her.",
+  "outro_fx": {
+    "snow": "S:/yt-shorts/brand-kit/festive/snow.mp4"
+  },
   "watermark": {
     "file": "S:/yt-shorts/brand-kit/watermark/coach-vee-watermark.png",
     "crop": "1276:297:362:138",

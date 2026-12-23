@@ -750,7 +750,13 @@ def render(vk, ver):
         vgraph = (front +
               f"[1:v]scale={W}:{H},fps={fps},setsar=1,settb=AVTB,format=yuv420p[c];"
               f"[t][c]xfade=transition=fade:duration={fd}:offset={talk - fd:.3f}[v];[2:a]{ln},aresample=48000[a]")
-    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + (["-loop", "1", "-t", f"{st['title']['hold'] + 0.5:.2f}", "-i", tpng] if edt and not behind else []) + wmin + ["-filter_complex", vgraph,
+    fx = R.get("outro_fx"); fxin = []   # seasonal, off unless the recipe asks: "snow" over the end card only (Kurt, Dec 23: Christmas reels)
+    if fx:
+        fxin = ["-i", st["outro_fx"][fx]]; xi = 3 + (1 if behind or edt else 0) + (1 if wm else 0); xs = T0 + 0.6 * cov_t
+        assert vgraph.count("[v];") == 1
+        vgraph = vgraph.replace("[v];", "[v0];") + (f";color=white:s={W}x{H}:r={fps}:d={total - xs:.3f},format=yuv420p[xw];[{xi}:v]fps={fps},scale={W}:{H},trim=end={total - xs:.3f},"
+                  f"fade=t=in:st=0:d=0.8,format=gray[xm];[xw][xm]alphamerge,setpts=PTS-STARTPTS+{xs:.3f}/TB[xs];[v0][xs]overlay=eof_action=pass:format=auto,format=yuv420p[v]")
+    run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-i", base, "-i", GS or ENDCARD, "-i", mix] + (["-i", matte] if behind else []) + (["-loop", "1", "-t", f"{st['title']['hold'] + 0.5:.2f}", "-i", tpng] if edt and not behind else []) + wmin + fxin + ["-filter_complex", vgraph,
          "-map", "[v]", "-map", "[a]", "-map_metadata", "-1", "-map_chapters", "-1", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
          "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out])
     # contact sheet for QC
