@@ -3,6 +3,7 @@
 One line per change to how the system works: date, what changed, why, who asked. Newest first.
 Routine job files (recipes, renders) don't go here.
 
+- 2026-12-23: Watermark added to the brand kit (Drive `4 BRAND KIT/Watermark`) with the rule: solo talking reels only, top or bottom. Engine support still to do. Asked by Kurt.
 - 2026-12-15: This folder is now a git save-point history (first save point "Starting point from the first Claude chat"), so any later change can be undone. Asked by Kurt.
 - 2026-12-13: Added the filler-reel template (`.claude/skills/filler-reel`) with 3 starter styles: clean-box, bold-center, soft-premium. Not yet approved by Kurt. Asked by Kurt.
 - 2026-12-13: Created the Pipeline Sheet "Coach Vee Content Pipeline" and the two-seat setup (Studio on the PC, Strategist on Jef's phone). Asked by Kurt.

@@ -116,7 +116,7 @@ Coach Vee Content/
 │  └─ Photos/                  PHOTO_
 ├─ 2 REVIEW/          (the Studio puts versions here, one folder per Job ID)
 ├─ 3 READY TO POST/   (Kurt-approved finals)
-├─ 4 BRAND KIT/       (end card per offer, fonts, logos, music)
+├─ 4 BRAND KIT/       (End cards, Music, Watermark)
 └─ 5 INSPO REELS/     (reference reels, one subfolder per style)
 ```
 
@@ -205,3 +205,5 @@ End cards ready: Strategic Consultation, Baby Girl, Masterclass, Matchmaking Con
 - `POD_2026-06-11_too-hot-for-podcast-love-isnt-a-feeling_01.webm`: "Love Isn't a Feeling (And Other Dating Truths with Coach Vee)", Too Hot For Podcast S2E27, Sonder, 28:23, youtu.be/wXpoK4D1E5o
 - `POD_2026-02-14_amigas-podcast-dating-in-2026_01.webm`: "Amigas Podcast S2 EP1 Dating in 2026 - The Rules Have Changed", Priscilla Meirelles, 59:14, youtu.be/xDABquZLVO8
 - `POD_2025-08-23_life-in-progress-finding-the-one_01.webm`: "How You Can Find 'The One' with Matchmaker & Dating Coach Vanessa", Life in Progress Podcast, Angely Dub, 43:35, youtu.be/moG5Us0k4q0
+
+**Watermark on solo talking reels (Kurt, Dec 23).** Coach Vee solo-to-camera reels carry the "Matchmaker & Dating Coach Vee" watermark, on the upper or the bottom part of the frame. File: Drive `4 BRAND KIT/Watermark/coach-vee-watermark.png` (PC copy `S:/yt-shorts/brand-kit/watermark/`), a transparent PNG with its own soft opacity. It must never cover her face, the title or the captions. Solo reels only, not interviews or client talks. The engine doesn't place it yet: the Studio adds that, and Kurt approves the size and position on a still first.
